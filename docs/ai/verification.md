@@ -13,6 +13,8 @@ Run all commands from the repo root.
 | UI screens | `npm run dev`, then check at 360px wide, light and dark | No UI tests yet (DEC-011); report what you checked by hand. |
 | Supabase schema / RLS | `npx supabase db push --remote --dry-run` (after linking) | Shows which migrations would run. Applying needs owner approval. After applying, check that nobody can update an `utang_entries` row and a non-admin can't delete one. |
 | `api/` functions | `npm run build` type-checks them | No local runner (Vercel CLI not installed). After deploying, check that a non-admin gets 403 and an admin succeeds. |
-| Deployment | To be established | Vercel (DEC-010); not deployed yet. |
+| Deployment | Check the live site after a push | Vercel deploys from the repo (DEC-010). Also confirm sign-up is still off. |
+
+For the live project, run the `check-live` skill (read-only).
 
 If a check needs Supabase credentials that aren't available, say so. Don't fake data or skip the check silently.

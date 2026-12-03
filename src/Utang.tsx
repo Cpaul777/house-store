@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { supabase } from './lib/supabase'
 import { formatPesos, parsePesos } from './lib/money'
-import { assertValidEntry, balance, type EntryKind, type UtangEntry } from './lib/ledger'
+import { allRows, assertValidEntry, balance, type EntryKind, type UtangEntry } from './lib/ledger'
 
 interface CustomerBalance {
   customer_id: number
@@ -89,13 +89,18 @@ export default function Utang({ isAdmin, names }: { isAdmin: boolean; names: Map
       )}
       {error && <p className="error" role="alert">{error}</p>}
       {!customers && !error && <p>Loading…</p>}
-      {customers && shown.length === 0 && <p>No customers{q ? ' match' : ' yet'}.</p>}
+      {customers && shown.length === 0 && (q ? <p className="empty">No customers match.</p> : !adding && (
+        <div className="empty">
+          <p>No customers yet. Add the first person who has utang.</p>
+          <button onClick={() => setAdding(true)}>Add customer</button>
+        </div>
+      ))}
       <ul className="list">
         {shown.map((c) => (
           <li key={c.customer_id}>
             <button className="item" onClick={() => setSelected(c)}>
               <strong>{c.name}</strong>
-              <span className={c.balance_centavos > 0 ? 'owes' : ''}>{formatPesos(c.balance_centavos)}</span>
+              <span className={c.balance_centavos > 0 ? 'amount owes' : 'amount'}>{formatPesos(c.balance_centavos)}</span>
             </button>
           </li>
         ))}
@@ -112,13 +117,22 @@ function CustomerLedger({ customer, isAdmin, names, back }: { customer: Customer
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('utang_entries')
-      .select('id, kind, amount_centavos, note, created_by, created_at')
-      .eq('customer_id', customer.customer_id)
-      .order('created_at', { ascending: false })
-    if (error) setError(error.message)
-    else setEntries(data as EntryRow[])
+    try {
+      setEntries(
+        await allRows<EntryRow>(async (beforeId) => {
+          const { data, error } = await supabase
+            .from('utang_entries')
+            .select('id, kind, amount_centavos, note, created_by, created_at')
+            .eq('customer_id', customer.customer_id)
+            .lt('id', beforeId)
+            .order('id', { ascending: false })
+          if (error) throw new Error(error.message)
+          return data as EntryRow[]
+        }),
+      )
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    }
   }, [customer.customer_id])
 
   useEffect(() => {
@@ -195,9 +209,12 @@ function CustomerLedger({ customer, isAdmin, names, back }: { customer: Customer
           <li key={r.id} className="entry">
             <span>
               <strong>{KIND_LABEL[r.kind]}</strong> {r.note && <>— {r.note}</>}
-              <small>{new Date(r.created_at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' })} · by {names.get(r.created_by) ?? '?'}</small>
+              <small className="meta">
+                <span>{new Date(r.created_at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                <span>by {names.get(r.created_by) ?? '?'}</span>
+              </small>
             </span>
-            <span className={r.kind === 'payment' || r.amount_centavos < 0 ? 'paid' : 'owes'}>
+            <span className={r.kind === 'payment' || r.amount_centavos < 0 ? 'amount paid' : 'amount owes'}>
               {r.kind === 'payment' || r.amount_centavos < 0 ? '−' : '+'}{formatPesos(Math.abs(r.amount_centavos))}
             </span>
             {isAdmin && <button className="danger" onClick={() => remove(r)}>Delete</button>}

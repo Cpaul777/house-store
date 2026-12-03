@@ -14,11 +14,13 @@ Pick the route that matches the task. Checks are listed in [verification](verifi
 ## Database schema or access rules
 **Trigger:** new or changed tables, columns, or RLS policies.
 1. Model the data first: tables, relationships, who can read and write, and which rows are insert-only.
-2. Create the file with `npx supabase migration new <name>`. Never edit one that has already been applied. Show the SQL to the owner.
-3. Confirm RLS is enabled on every table. `utang_entries` allows no update or delete.
+2. Create the file with `npx supabase migration new <name>`. Never edit one that has already been applied. Show the SQL to the owner. Run `migration new` with `</dev/null` in non-interactive shells, or it waits for input.
+3. Confirm RLS is enabled on every table. `utang_entries` allows no update; delete is admin-only (DEC-018).
 
 **Approval:** the owner approves every `npx supabase db push --remote`; it changes the live project.
-**Done:** the SQL has been reviewed, and the [architecture](../architecture.md) data model has been updated.
+A new table needs explicit grants for `authenticated` and, if `api/` reads it, `service_role`.
+
+**Done:** after the push, the `check-live` skill passes; the SQL has been reviewed, and the [architecture](../architecture.md) data model has been updated.
 
 ## Server function (`api/`)
 **Trigger:** anything that needs the Supabase secret key, such as user management or backups.

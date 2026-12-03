@@ -79,8 +79,9 @@ export default function App() {
       {offlineBanner}
       <header>
         <strong>Sari-sari Store</strong>
-        <span>
-          {me.username} · <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button>
+        <span className="account">
+          <span className="username">{me.username}</span>
+          <button onClick={() => supabase.auth.signOut()}>Sign out</button>
         </span>
       </header>
       <nav>

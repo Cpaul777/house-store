@@ -15,6 +15,16 @@ export function assertValidEntry(e: UtangEntry): void {
   }
 }
 
+/** Every row, newest first. Supabase caps rows per request, so page by id until a page comes back empty. */
+export async function allRows<T extends { id: number }>(page: (beforeId: number) => PromiseLike<T[]>): Promise<T[]> {
+  const rows: T[] = []
+  for (let before = Number.MAX_SAFE_INTEGER; ; before = rows[rows.length - 1].id) {
+    const next = await page(before)
+    if (next.length === 0) return rows
+    rows.push(...next)
+  }
+}
+
 // Mirrored by the customer_balances view in supabase/migrations; keep them in sync.
 /** What the customer owes, in centavos. Negative means the store owes them (overpaid). */
 export function balance(entries: readonly UtangEntry[]): number {

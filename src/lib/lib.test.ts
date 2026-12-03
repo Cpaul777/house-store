@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import css from '../index.css?raw'
 import { formatPesos, parsePesos } from './money'
-import { balance } from './ledger'
+import { allRows, balance } from './ledger'
 import { isRole, isValidPassword, normalizeUsername, usernameToEmail } from './users'
 import { isLowStock, isOutOfStock } from './stock'
 
@@ -63,5 +64,21 @@ describe('stock', () => {
   it('treats status-only items (e.g. cigarette packs) as in or out, never low', () => {
     expect(isLowStock({ tracksCount: false, inStock: true })).toBe(false)
     expect(isOutOfStock({ tracksCount: false, inStock: false })).toBe(true)
+  })
+})
+
+describe('theme', () => {
+  it('keeps raw colors inside the token blocks', () => {
+    const components = css.split('body { margin: 0; }')[1]
+    expect(components).toBeTruthy()
+    expect(components).not.toMatch(/#[0-9a-f]{3,8}\b|\b(rgb|hsl)a?\(/i)
+  })
+})
+
+describe('allRows', () => {
+  it('reads past the per-request row cap', async () => {
+    const ids = Array.from({ length: 25 }, (_, i) => 25 - i)
+    const rows = await allRows(async (before) => ids.filter((id) => id < before).slice(0, 10).map((id) => ({ id })))
+    expect(rows.map((r) => r.id)).toEqual(ids)
   })
 })

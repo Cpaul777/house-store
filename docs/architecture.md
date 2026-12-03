@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** The R1 screens, helpers, schema and admin functions are all written. All migrations except `admin_delete_utang` are applied to the live project. The screens haven't been exercised against live data yet. Decisions live
+**Status:** The R1 screens, helpers, schema and admin functions are all written. All migrations are applied to the live project, and the owner has checked the screens by hand. Decisions live
 in the [decision log](project/decisions.md).
 
 ## Shape
@@ -44,5 +44,5 @@ Defined in [the init migration](../supabase/migrations/20261203000000_init.sql).
 
 ## Operations
 - Internet is required; the app shows an offline message (DEC-006).
-- Backup: an admin calls `GET /api/backup` with their session token (DEC-010). Who does it, and how often, is still open (Q-003).
+- Backup: an admin calls `GET /api/backup` with their session token (DEC-010). An admin does it weekly (Q-003).
 - Logging, monitoring and error reporting are To be established.

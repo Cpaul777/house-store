@@ -1,13 +1,22 @@
-/* Functional baseline only: visual direction is deferred (DEC-014). */
+/* Theme = the tokens below; rules in docs/design-system.md (DEC-014). No raw colors after them. */
 :root {
-  --bg: #fff;
-  --fg: #1a1a1a;
-  --muted: #666;
-  --line: #ddd;
-  --card: #f6f6f4;
-  --accent: #1d6f42;
+  --bg: #f3faf8;
+  --fg: #12302c;
+  --muted: #4d6661;
+  --line: #c5ddd8;
+  --card: #dff1ed;
+  --accent: #0b6e63;
+  --on-accent: #fff;
+  --brand: #0b6e63;
+  --paid: #1d6f2f;
+  --highlight: #ffd54a;
   --danger: #b3261e;
   --warn-bg: #fff4d6;
+  --on-brand: #fff;
+  --on-brand-muted: #d3ece7;
+  --on-brand-line: #fff6;
+  --on-highlight: #1a1a1a;
+  --stripe: #d9432f;
   color-scheme: light dark;
   font: 17px/1.4 system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--fg);
@@ -16,12 +25,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #151515;
-    --fg: #eee;
-    --muted: #aaa;
-    --line: #333;
-    --card: #1f1f1f;
-    --accent: #4fbf7f;
+    --bg: #0d1c1a;
+    --fg: #e8f5f2;
+    --muted: #9bbab4;
+    --line: #24433e;
+    --card: #142b27;
+    --accent: #5fd6c4;
+    --on-accent: #06231f;
+    --brand: #0a5249;
+    --paid: #7fd67a;
+    --highlight: #e8bd2e;
     --danger: #ff8a80;
     --warn-bg: #3a3000;
   }
@@ -33,10 +46,18 @@ h1 { font-size: 1.6rem; }
 h2 { font-size: 1.2rem; margin: 0; }
 p { margin: 0; }
 
-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; gap: 8px; }
-nav { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
-nav button { flex: 1; border: 0; border-radius: 0; background: none; border-bottom: 3px solid transparent; }
-nav button[aria-current='page'] { border-bottom-color: var(--accent); font-weight: 600; }
+header, nav { background: var(--brand); color: var(--on-brand); margin: 0 -12px; padding: 0 12px; }
+header { display: flex; justify-content: space-between; align-items: center; padding-block: 12px; gap: 8px; }
+header strong { color: var(--highlight); font-size: 1.25rem; }
+.account { display: flex; align-items: center; gap: 12px; }
+.username { color: var(--on-brand-muted); font-size: 0.85rem; font-style: italic; }
+header button { background: none; border-color: var(--on-brand); }
+header :focus-visible, nav :focus-visible { outline-color: var(--on-brand); outline-offset: -3px; }
+nav { display: flex; gap: 6px; }
+/* Awning stripe under the signboard. */
+nav + main::before { content: ''; display: block; height: 10px; margin: 0 -12px 16px; background: repeating-linear-gradient(90deg, var(--highlight) 0 24px, var(--stripe) 24px 48px); }
+nav button { flex: 1; border-color: var(--on-brand-line); border-bottom: 0; border-radius: 8px 8px 0 0; background: none; }
+nav button[aria-current='page'] { background: var(--highlight); border-color: var(--highlight); color: var(--on-highlight); font-weight: 700; }
 
 button, input, select {
   font: inherit;
@@ -49,10 +70,11 @@ button, input, select {
   box-sizing: border-box;
 }
 button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 button:disabled { opacity: 0.6; }
 input:not([type='radio'], [type='checkbox']), select { width: 100%; }
 input[type='radio'], input[type='checkbox'] { min-height: 0; width: 22px; height: 22px; }
-.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.primary { background: var(--highlight); border-color: var(--highlight); color: var(--on-highlight); font-weight: 700; }
 .danger { color: var(--danger); border-color: var(--danger); }
 .link { border: 0; background: none; padding: 0; min-height: 0; color: var(--accent); text-decoration: underline; }
 
@@ -66,22 +88,29 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; display: flex; fle
 .center { display: flex; flex-direction: column; gap: 12px; align-items: stretch; max-width: 360px; margin: 15vh auto 0; text-align: center; }
 
 .list { list-style: none; padding: 0; margin: 0; }
+.list { border-top: 2px solid var(--accent); }
 .list li { border-bottom: 1px solid var(--line); }
-.item { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; border: 0; border-radius: 0; background: none; padding: 12px 4px; }
-.entry { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 4px; }
+.item { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; border: 0; border-radius: 0; background: none; min-height: 64px; padding: 12px 4px; }
+.entry { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 4px; }
+.entry > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.meta { display: flex; flex-wrap: wrap; column-gap: 16px; }
 small { display: block; color: var(--muted); font-size: 0.8rem; }
 
 .badge { font-size: 0.8rem; padding: 2px 8px; border-radius: 999px; background: var(--card); }
 .badge.low { background: var(--warn-bg); }
-.badge.out { background: var(--danger); color: #fff; }
+.badge.out { background: var(--danger); color: var(--bg); }
 .owes { color: var(--danger); font-weight: 600; }
-.paid { color: var(--accent); font-weight: 600; }
-.total { font-size: 1.1rem; }
+.paid { color: var(--paid); font-weight: 600; }
+.amount { font-size: 1.15rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.total { background: var(--card); border-left: 6px solid var(--accent); border-radius: 10px; padding: 12px 16px; }
+.total strong { display: block; font-size: 2.2rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.price { background: var(--highlight); color: var(--on-highlight); font-size: 1.15rem; padding: 2px 10px 2px 18px; white-space: nowrap; font-variant-numeric: tabular-nums; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 12px; text-align: center; color: var(--muted); }
 .banner { background: var(--warn-bg); padding: 8px 12px; border-radius: 8px; }
 .error { color: var(--danger); }
 .hint { color: var(--muted); font-size: 0.85rem; }
 
 .segmented { display: flex; gap: 4px; }
 .segmented button { flex: 1; }
-.segmented button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.segmented button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }

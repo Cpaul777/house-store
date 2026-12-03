@@ -4,6 +4,9 @@ The established look and behavior of the app ([DEC-014](project/decisions.md)).
 Every UI change follows this file. To change the style, update this file and
 `src/index.css` in the same change. Don't add one-off styles that bypass it.
 
+## Direction
+A painted sari-sari storefront: teal wall, signboard yellow, a striped awning under the tabs, ruled rows and large figures. The awning and price tags are the only decoration. No images or animation.
+
 ## Principles
 1. **Phone first.** Most use is one-handed on a phone at the store counter. Design at 360px wide first, then check that wider screens still look right. Never require hover, and never require a wide screen.
 2. **Fast at the counter.** The common tasks (record utang, record a payment, check a price) take as few taps as possible. Put the main action at the top of a screen.
@@ -13,8 +16,9 @@ Every UI change follows this file. To change the style, update this file and
 
 ## Layout
 - One column, centered, `max-width: 640px`, with 12px side padding (`#root`).
-- Top bar: app name on the left, then the current user and a "Sign out" link.
-- Tabs (`nav`) sit under the top bar, at equal widths. The active tab has `aria-current="page"` and a 3px accent underline. No router: tabs are component state.
+- Top bar: app name on the left, then the current user and an outlined "Sign out" button. The username (`.username`) is small italic, quieter than anything tappable.
+- The top bar and tabs form one `--brand` teal band with white text, the app name in `--highlight`, and a yellow and red awning stripe below.
+- Tabs (`nav`) sit under the top bar, at equal widths. Tabs look like folder tabs: the active one (`aria-current="page"`) is filled `--highlight` with bold dark text, the others are outlined. No router: tabs are component state.
 - Vertical rhythm: `.stack` has a 12px gap. `.row` puts items side by side with an 8px gap; use it only for 2–3 short controls that fit at 360px.
 - Drill-in screens (a customer ledger, a product form) replace the list and offer a "← back" link or a Cancel button. No modals.
 
@@ -23,18 +27,38 @@ Defined as CSS variables in `src/index.css`. Always use the variables, never raw
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `--bg` | `#fff` | `#151515` | Page and input background |
-| `--fg` | `#1a1a1a` | `#eee` | Main text |
-| `--muted` | `#666` | `#aaa` | Labels, timestamps, hints |
-| `--line` | `#ddd` | `#333` | Borders and list dividers |
-| `--card` | `#f6f6f4` | `#1f1f1f` | Cards, neutral badges |
-| `--accent` | `#1d6f42` | `#4fbf7f` | Primary actions, active tab, payments |
+| `--bg` | `#f3faf8` | `#0d1c1a` | Page and input background |
+| `--fg` | `#12302c` | `#e8f5f2` | Main text |
+| `--muted` | `#4d6661` | `#9bbab4` | Labels, timestamps, hints |
+| `--line` | `#c5ddd8` | `#24433e` | Borders and list dividers |
+| `--card` | `#dff1ed` | `#142b27` | Cards, neutral badges |
+| `--accent` | `#0b6e63` | `#5fd6c4` | Selected segment, links, list top rule, total edge, focus ring |
+| `--on-accent` | `#fff` | `#06231f` | Text on `--accent` |
+| `--brand` | `#0b6e63` | `#0a5249` | Top bar and tabs (white text) |
+| `--paid` | `#1d6f2f` | `#7fd67a` | Payments and lowering corrections |
+| `--highlight` | `#ffd54a` | `#e8bd2e` | Price tag and active tab (text `--on-highlight`), primary buttons, app name |
 | `--danger` | `#b3261e` | `#ff8a80` | Errors, amounts owed, out of stock, destructive actions |
 | `--warn-bg` | `#fff4d6` | `#3a3000` | Banners, low-stock badges |
+| `--on-brand` | `#fff` | same | Text, outlines and focus ring on `--brand` |
+| `--on-brand-muted` | `#d3ece7` | same | Quiet text on `--brand` (username) |
+| `--on-brand-line` | `#fff6` | same | Inactive tab outline |
+| `--on-highlight` | `#1a1a1a` | same | Text on `--highlight` |
+| `--stripe` | `#d9432f` | same | Second awning colour |
 
 - Dark mode follows the phone's setting (`prefers-color-scheme`). There is no toggle.
-- Font: the system UI font at a 17px base and 1.4 line height. Headings: `h1` 1.6rem (login only), `h2` 1.2rem. `small` is 0.8rem muted.
+- Font: the system UI font at a 17px base and 1.4 line height. Headings: `h1` 1.6rem (login only), `h2` 1.2rem. `small` is 0.8rem muted. Totals are 2.2rem; row amounts and prices are 1.15rem, with tabular figures.
 - Radius: 8px for controls, 10px for cards, pill-shaped for badges.
+
+## Theming
+A theme is the set of token values in `src/index.css`. Changing the theme should change only those values and the table above.
+
+- Components use tokens only: no hex, `rgb()`, `hsl()` or named colours outside the two `:root` blocks (`transparent`, `inherit` and `currentColor` are fine). A test checks hex and colour functions.
+- Name tokens by role (`--highlight`), never by hue (`--yellow`).
+- Every filled surface has a matching text token (`--accent` with `--on-accent`).
+- A new colour needs a token with a light value and, if it differs, a dark one, added to the table.
+- `--danger` and `--paid` carry meaning. A theme may shift their shade, but they must stay distinct from each other and from `--accent`.
+- Check text contrast (at least 4.5:1) in light and dark after changing values.
+- Theme-specific decoration (the awning, the price tag shape) stays in CSS, never in component markup.
 
 ## Touch and input
 - Every tappable control is at least **44px** tall. Checkboxes and radios are 22px, inside a 44px-tall `label.inline`.
@@ -48,10 +72,10 @@ These are the existing classes. Reuse them before adding a new one.
 
 | Pattern | Markup / class | Notes |
 | --- | --- | --- |
-| Primary button | `button.primary` | One per form or screen, for the main action. |
+| Primary button | `button.primary` (`--highlight` fill, dark text) | One per form or screen, for the main action. |
 | Secondary button | plain `button` | Cancel, password reset, and similar. |
 | Destructive button | `button.danger` | Admin-only deletes. Always confirm first (`confirm()`). |
-| Text link | `button.link` | Back, sign out. |
+| Text link | `button.link` | Back. |
 | Search + add | `.row` containing `input[type=search]` and `button.primary` "Add" | Top of every list screen. |
 | List | `ul.list` with `button.item` (tappable) or `li.entry` (static) | Name on the left, value on the right. |
 | Card | `.card` | Groups a form or a section inside a list screen. |
@@ -60,9 +84,13 @@ These are the existing classes. Reuse them before adding a new one.
 | Banner | `p.banner` | Offline notice, success messages, attention counts. |
 | Error | `p.error` with `role="alert"` | Placed directly above the form's submit button. |
 | Hint | `p.hint` | One-line explanations of rules (e.g. "Entries can't be edited"). |
-| Money owed / paid | `.owes` (danger), `.paid` (accent) | Ledger amounts get a `+` or `−` prefix. |
+| Money owed / paid | `.owes` (danger), `.paid` (paid), with `.amount` in rows | Ledger amounts get a `+` or `−` prefix. |
+| Total | `p.total` with `strong` | The screen's key figure, at the top. |
+| Price tag | `.price` | Selling price in the product list only. |
+| Empty state | `.empty` | Say what to do first and offer the button. A search with no matches gets text only. |
 
 ## Copy
+- Don't join details with middle dots. Give each its own element with space between (`.account`, `.meta`).
 - English, keeping the familiar local terms: **utang**, **suki** ([DEC-009](project/decisions.md), [glossary](glossary.md)).
 - Short, plain sentences. Buttons are verbs ("Add payment", "Save", "Create account").
 - Errors say how to fix the problem ("Enter prices like 12 or 12.50."), not what failed internally.

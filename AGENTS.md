@@ -2,7 +2,7 @@
 
 ## Project
 - A shop manager for a family sari-sari store: an utang ledger plus a product list with prices and stock. See [brief](docs/project/brief.md).
-- Mobile-first React + TypeScript (Vite) app in `src/`, backed by Supabase, plus admin-only Vercel functions in `api/`. Schema is in `supabase/migrations/`. R1 screens are built but not yet verified against the live project.
+- Mobile-first React + TypeScript (Vite) app in `src/`, backed by Supabase, plus admin-only Vercel functions in `api/`. Schema is in `supabase/migrations/`. R1 is deployed (https://sabanal-store.vercel.app/) and the owner has checked it by hand.
 
 ## Read before editing
 - [docs/project/decisions.md](docs/project/decisions.md): before any change touching scope, stack, data, auth, or hosting.
@@ -16,7 +16,7 @@
   route in [playbooks](docs/ai/playbooks.md), read only that guidance, and make a brief plan.
 
 ## Working rules
-- Release 1 is the utang ledger and the product list only. Sales and profit are release 2 (DEC-001). Don't build ahead.
+- Release 1 is the utang ledger and the product list only. Sales and profit are release 2 (DEC-001), parked until the owner reopens it (Q-008). Don't build ahead.
 - Money is integer centavos everywhere. Convert only through `src/lib/money.ts` (DEC-008).
 - Utang entries are never updated. Fix mistakes with a `correction` entry; only admins may delete one, after a confirmation (DEC-018).
 - Every table has row-level security. The publishable key is public, so RLS is the only protection for client access (DEC-004).
@@ -39,6 +39,7 @@
 - `npm test`: Vitest, run from the repo root
 - `npm run build`: type-check and bundle, run from the repo root
 - `npm run lint`: oxlint, run from the repo root
+- After a deploy or migration: the `check-live` skill (read-only).
 - Supabase schema/RLS and `api/` checks: To be established; see [verification](docs/ai/verification.md)
 
 ## References

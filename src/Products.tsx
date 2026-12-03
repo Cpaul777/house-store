@@ -68,17 +68,25 @@ export default function Products({ isAdmin, names }: { isAdmin: boolean; names: 
       {attention > 0 && <p className="banner">{attention} product{attention > 1 ? 's' : ''} low or out of stock.</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {!products && !error && <p>Loading…</p>}
-      {products && shown.length === 0 && <p>No products{q ? ' match' : ' yet'}.</p>}
+      {products && shown.length === 0 && (q ? <p className="empty">No products match.</p> : (
+        <div className="empty">
+          <p>No products yet. Add one so everyone charges the same price.</p>
+          <button onClick={() => setEditing('new')}>Add product</button>
+        </div>
+      ))}
       <ul className="list">
         {shown.map((p) => (
           <li key={p.id}>
             <button className="item" onClick={() => setEditing(p)}>
               <span>
                 <strong>{p.name}</strong>
-                <small>Cost {formatPesos(p.cost_centavos)} · by {names.get(p.updated_by) ?? '?'}</small>
+                <small className="meta">
+                  <span>Cost {formatPesos(p.cost_centavos)}</span>
+                  <span>by {names.get(p.updated_by) ?? '?'}</span>
+                </small>
               </span>
               <span className="right">
-                <strong>{formatPesos(p.price_centavos)}</strong>
+                <strong className="price">{formatPesos(p.price_centavos)}</strong>
                 <StockBadge p={p} />
               </span>
             </button>
