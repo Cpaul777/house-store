@@ -22,7 +22,7 @@ export default function App() {
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine)
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   // Tagged with the user they were loaded for, so a different sign-in never sees a stale list.
-  const [loaded, setLoaded] = useState<{ forUser: string; list: Profile[] } | null>(null)
+  const [loaded, setLoaded] = useState<{ forUser: string; list: Profile[]; error?: string } | null>(null)
   const [tab, setTab] = useState<Tab>('utang')
   const userId = session?.user.id
 
@@ -35,14 +35,15 @@ export default function App() {
   const loadProfiles = useCallback(async () => {
     if (!userId) return
     const { data, error } = await supabase.from('profiles').select('id, username, role').order('username')
-    setLoaded({ forUser: userId, list: error ? [] : (data as Profile[]) })
+    setLoaded({ forUser: userId, list: (data as Profile[] | null) ?? [], error: error?.message })
   }, [userId])
 
   useEffect(() => {
     loadProfiles()
   }, [loadProfiles])
 
-  const profiles = loaded && loaded.forUser === userId ? loaded.list : null
+  const current = loaded && loaded.forUser === userId ? loaded : null
+  const profiles = current?.list ?? null
 
   const offlineBanner = !online && (
     <p className="banner" role="alert">You're offline. Changes can't be saved until you reconnect.</p>
@@ -56,7 +57,14 @@ export default function App() {
   if (!me) {
     return (
       <main className="center">
-        <p>This account isn't set up for the store. Ask the admin.</p>
+        {current?.error ? (
+          <>
+            <p className="error" role="alert">Couldn't load accounts: {current.error}</p>
+            <button onClick={loadProfiles}>Try again</button>
+          </>
+        ) : (
+          <p>This account isn't set up for the store. Ask the admin.</p>
+        )}
         <button onClick={() => supabase.auth.signOut()}>Sign out</button>
       </main>
     )

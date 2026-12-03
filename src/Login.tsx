@@ -9,7 +9,8 @@ export default function Login() {
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
-    const username = normalizeUsername(String(form.get('username')))
+    // Accept the full login email too, in case someone types it.
+    const username = normalizeUsername(String(form.get('username')).split('@')[0])
     if (!username) return setError('Wrong username or password.')
     setBusy(true)
     setError('')
@@ -18,7 +19,7 @@ export default function Login() {
       password: String(form.get('password')),
     })
     setBusy(false)
-    if (error) setError(error.status === 400 ? 'Wrong username or password.' : error.message)
+    if (error) setError(error.code === 'invalid_credentials' ? 'Wrong username or password.' : `Sign-in failed: ${error.message}`)
   }
 
   return (
