@@ -20,7 +20,7 @@ interface EntryRow {
 
 const KIND_LABEL: Record<EntryKind, string> = { charge: 'Utang', payment: 'Payment', correction: 'Correction' }
 
-export default function Utang({ names }: { names: Map<string, string> }) {
+export default function Utang({ isAdmin, names }: { isAdmin: boolean; names: Map<string, string> }) {
   const [customers, setCustomers] = useState<CustomerBalance[] | null>(null)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
@@ -41,6 +41,7 @@ export default function Utang({ names }: { names: Map<string, string> }) {
     return (
       <CustomerLedger
         customer={selected}
+        isAdmin={isAdmin}
         names={names}
         back={() => {
           setSelected(null)
@@ -103,7 +104,7 @@ export default function Utang({ names }: { names: Map<string, string> }) {
   )
 }
 
-function CustomerLedger({ customer, names, back }: { customer: CustomerBalance; names: Map<string, string>; back: () => void }) {
+function CustomerLedger({ customer, isAdmin, names, back }: { customer: CustomerBalance; isAdmin: boolean; names: Map<string, string>; back: () => void }) {
   const [entries, setEntries] = useState<EntryRow[] | null>(null)
   const [kind, setKind] = useState<EntryKind>('charge')
   const [lowers, setLowers] = useState(true)
@@ -143,6 +144,14 @@ function CustomerLedger({ customer, names, back }: { customer: CustomerBalance; 
     setBusy(false)
     if (error) return setError(error.message)
     formEl.reset()
+    load()
+  }
+
+  async function remove(r: EntryRow) {
+    if (!confirm(`Delete this ${KIND_LABEL[r.kind].toLowerCase()} of ${formatPesos(Math.abs(r.amount_centavos))} for ${customer.name}? This can't be undone.`)) return
+    setError('')
+    const { error } = await supabase.from('utang_entries').delete().eq('id', r.id)
+    if (error) return setError(error.message)
     load()
   }
 
@@ -191,10 +200,11 @@ function CustomerLedger({ customer, names, back }: { customer: CustomerBalance; 
             <span className={r.kind === 'payment' || r.amount_centavos < 0 ? 'paid' : 'owes'}>
               {r.kind === 'payment' || r.amount_centavos < 0 ? '−' : '+'}{formatPesos(Math.abs(r.amount_centavos))}
             </span>
+            {isAdmin && <button className="danger" onClick={() => remove(r)}>Delete</button>}
           </li>
         ))}
       </ul>
-      <p className="hint">Entries can't be edited or deleted. Fix mistakes with a correction.</p>
+      <p className="hint">Entries can't be edited. Fix mistakes with a correction; only an admin can delete one.</p>
     </section>
   )
 }

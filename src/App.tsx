@@ -91,7 +91,7 @@ export default function App() {
         ))}
       </nav>
       <main>
-        {tab === 'utang' && <Utang names={names} />}
+        {tab === 'utang' && <Utang isAdmin={me.role === 'admin'} names={names} />}
         {tab === 'products' && <Products isAdmin={me.role === 'admin'} names={names} />}
         {tab === 'users' && me.role === 'admin' && <Users me={me} profiles={profiles} reload={loadProfiles} />}
       </main>

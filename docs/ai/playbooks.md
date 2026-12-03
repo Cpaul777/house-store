@@ -4,11 +4,11 @@ Pick the route that matches the task. Checks are listed in [verification](verifi
 
 ## Money or utang ledger logic
 **Trigger:** any change to how amounts, balances, or ledger entries are calculated or stored.
-1. Name the affected records, fields and invariants (entries are append-only; amounts are whole centavos).
+1. Name the affected records, fields and invariants (entries are never updated, and only admins delete them; amounts are whole centavos).
 2. Change the logic in `src/lib/` and reuse `money.ts` and `ledger.ts`. Don't compute money anywhere else.
 3. Add Vitest cases, including edge cases (zero, overpayment, invalid input).
 
-**Approval:** owner approval for any change to DEC-007 or DEC-008.
+**Approval:** owner approval for any change to DEC-007, DEC-008 or DEC-018.
 **Done:** `npm test` and `npm run build` pass, with new test cases covering the change.
 
 ## Database schema or access rules

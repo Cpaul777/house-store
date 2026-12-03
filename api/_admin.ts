@@ -21,7 +21,8 @@ export async function requireAdmin(
   const db = serviceClient()
   const { data, error } = await db.auth.getUser(token)
   if (error || !data.user) return json({ error: 'not signed in' }, 401)
-  const { data: profile } = await db.from('profiles').select('role').eq('id', data.user.id).maybeSingle()
+  const { data: profile, error: profileError } = await db.from('profiles').select('role').eq('id', data.user.id).maybeSingle()
+  if (profileError) return json({ error: `profiles: ${profileError.message}` }, 500)
   if (profile?.role !== 'admin') return json({ error: 'admins only' }, 403)
   return { db, callerId: data.user.id }
 }

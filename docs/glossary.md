@@ -5,11 +5,11 @@
 - **Suki**: a regular, trusted customer.
 - **Charge**: a ledger entry that increases what a customer owes.
 - **Payment**: a ledger entry that decreases what a customer owes.
-- **Correction**: a signed ledger entry that fixes a mistake. Wrong entries are never edited or deleted ([DEC-007](project/decisions.md)).
+- **Correction**: a signed ledger entry that fixes a mistake. Entries are never edited; an admin may delete one ([DEC-018](project/decisions.md)).
 - **Balance**: what a customer currently owes, computed from all of their entries. A negative balance means the customer has overpaid.
 - **Centavos**: 1/100 of a peso. All money is stored as whole centavos ([DEC-008](project/decisions.md)).
 - **Cost price / selling price**: what the store pays the supplier for an item, and what it charges customers.
 - **Low-stock alert**: a warning when a counted item's stock is 1 or 2 ([DEC-015](project/decisions.md)).
 - **Status-only item**: a product tracked only as in stock or out of stock (e.g. cigarette packs), with no count.
-- **Admin / user**: account roles. Admins create users, set passwords and roles, and may delete customers and products. Users do day-to-day work ([DEC-005](project/decisions.md)).
+- **Admin / user**: account roles. Admins create users, set passwords and roles, and may delete customers, products and utang entries. Users do day-to-day work ([DEC-005](project/decisions.md)).
 - **Member**: anyone with an account (a row in `profiles`). Only members can see or change store data.

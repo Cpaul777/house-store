@@ -18,7 +18,7 @@
 ## Working rules
 - Release 1 is the utang ledger and the product list only. Sales and profit are release 2 (DEC-001). Don't build ahead.
 - Money is integer centavos everywhere. Convert only through `src/lib/money.ts` (DEC-008).
-- Utang entries are append-only: never update or delete them. Fix mistakes with a `correction` entry (DEC-007).
+- Utang entries are never updated. Fix mistakes with a `correction` entry; only admins may delete one, after a confirmation (DEC-018).
 - Every table has row-level security. The publishable key is public, so RLS is the only protection for client access (DEC-004).
 - Anything needing the secret key goes in `api/` behind `requireAdmin`. Never give it a `VITE_` prefix or import it in `src/`.
 - Logins are username + password with roles `admin`/`user`; no email or OAuth (DEC-005). Use `src/lib/users.ts`.
