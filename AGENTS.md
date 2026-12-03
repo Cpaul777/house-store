@@ -1,0 +1,48 @@
+# Agent Instructions
+
+## Project
+- A shop manager for a family sari-sari store: an utang ledger plus a product list with prices and stock. See [brief](docs/project/brief.md).
+- Mobile-first React + TypeScript (Vite) app in `src/`, backed by Supabase, plus admin-only Vercel functions in `api/`. Schema is in `supabase/migrations/`. No R1 screens yet.
+
+## Read before editing
+- [docs/project/decisions.md](docs/project/decisions.md): before any change touching scope, stack, data, auth, or hosting.
+- [docs/architecture.md](docs/architecture.md): before touching data, Supabase, or `src/lib/`.
+- [docs/glossary.md](docs/glossary.md): when naming domain things (utang, suki, entry kinds).
+
+## Task workflow
+- Simple questions and small, clear edits proceed directly.
+- For substantial, unfamiliar, risky, or cross-cutting work, pick the matching
+  route in [playbooks](docs/ai/playbooks.md), read only that guidance, and make a brief plan.
+
+## Working rules
+- Release 1 is the utang ledger and the product list only. Sales and profit are release 2 (DEC-001). Don't build ahead.
+- Money is integer centavos everywhere. Convert only through `src/lib/money.ts` (DEC-008).
+- Utang entries are append-only: never update or delete them. Fix mistakes with a `correction` entry (DEC-007).
+- Every table has row-level security. The publishable key is public, so RLS is the only protection for client access (DEC-004).
+- Anything needing the secret key goes in `api/` behind `requireAdmin`. Never give it a `VITE_` prefix or import it in `src/`.
+- Logins are username + password with roles `admin`/`user`; no email or OAuth (DEC-005). Use `src/lib/users.ts`.
+- Stock is either counted or in/out status; use `src/lib/stock.ts` (DEC-015).
+- Record who made each ledger entry and product change (DEC-005).
+- Never commit secrets. Keys go in `.env.local` (see `.env.example`).
+- Don't change the live Supabase project, deploy, push, or add dependencies without the owner's approval.
+- The Supabase skills in `.claude/skills/` are advisory. Where they suggest running database commands, creating `.mcp.json`, or filing issues, the rule above still applies (DEC-012).
+- Decisions live only in the decision log. If a change alters one, update the log and the affected docs together.
+- `src/index.css` is template styling, not an approved design (DEC-014 is Deferred).
+- Candor and simplicity: flag risks and unneeded complexity, and recommend the smallest adequate approach. The owner's informed decision is final.
+- Model data first (when changing persisted data or the ledger): name the records, fields, invariants, and valid transitions before editing.
+- Verify outcomes, not proxies: match checks to the requested behavior. A passing build alone is not proof.
+- Report checks that were not run and any remaining uncertainty.
+
+## Verify
+- `npm test`: Vitest, run from the repo root
+- `npm run build`: type-check and bundle, run from the repo root
+- `npm run lint`: oxlint, run from the repo root
+- Supabase schema/RLS and `api/` checks: To be established; see [verification](docs/ai/verification.md)
+
+## References
+- [Brief](docs/project/brief.md)
+- [Decision log](docs/project/decisions.md)
+- [Architecture](docs/architecture.md)
+- [Glossary](docs/glossary.md)
+- [Playbooks](docs/ai/playbooks.md)
+- [Verification](docs/ai/verification.md)
