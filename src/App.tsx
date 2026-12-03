@@ -34,8 +34,9 @@ export default function App() {
 
   const loadProfiles = useCallback(async () => {
     if (!userId) return
-    const { data, error } = await supabase.from('profiles').select('id, username, role').order('username')
-    setLoaded({ forUser: userId, list: (data as Profile[] | null) ?? [], error: error?.message })
+    await supabase.from('profiles').select('id, username, role').order('username').then(({ data, error }) => {
+      setLoaded({ forUser: userId, list: (data as Profile[] | null) ?? [], error: error?.message })
+    })
   }, [userId])
 
   useEffect(() => {

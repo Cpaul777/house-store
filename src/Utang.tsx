@@ -27,11 +27,14 @@ export default function Utang({ isAdmin, names }: { isAdmin: boolean; names: Map
   const [selected, setSelected] = useState<CustomerBalance | null>(null)
   const [adding, setAdding] = useState(false)
 
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.from('customer_balances').select('*').order('name')
-    if (error) setError(error.message)
-    else setCustomers(data as CustomerBalance[])
-  }, [])
+  const load = useCallback(
+    () =>
+      supabase.from('customer_balances').select('*').order('name').then(({ data, error }) => {
+        if (error) setError(error.message)
+        else setCustomers(data as CustomerBalance[])
+      }),
+    [],
+  )
 
   useEffect(() => {
     load()
@@ -116,24 +119,20 @@ function CustomerLedger({ customer, isAdmin, names, back }: { customer: Customer
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const load = useCallback(async () => {
-    try {
-      setEntries(
-        await allRows<EntryRow>(async (beforeId) => {
-          const { data, error } = await supabase
-            .from('utang_entries')
-            .select('id, kind, amount_centavos, note, created_by, created_at')
-            .eq('customer_id', customer.customer_id)
-            .lt('id', beforeId)
-            .order('id', { ascending: false })
-          if (error) throw new Error(error.message)
-          return data as EntryRow[]
-        }),
-      )
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-    }
-  }, [customer.customer_id])
+  const load = useCallback(
+    () =>
+      allRows<EntryRow>(async (beforeId) => {
+        const { data, error } = await supabase
+          .from('utang_entries')
+          .select('id, kind, amount_centavos, note, created_by, created_at')
+          .eq('customer_id', customer.customer_id)
+          .lt('id', beforeId)
+          .order('id', { ascending: false })
+        if (error) throw new Error(error.message)
+        return data as EntryRow[]
+      }).then(setEntries, (e: Error) => setError(e.message)),
+    [customer.customer_id],
+  )
 
   useEffect(() => {
     load()

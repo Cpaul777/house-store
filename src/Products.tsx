@@ -32,11 +32,14 @@ export default function Products({ isAdmin, names }: { isAdmin: boolean; names: 
   const [search, setSearch] = useState('')
   const [editing, setEditing] = useState<Product | 'new' | null>(null)
 
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.from('products').select('*').order('name')
-    if (error) setError(error.message)
-    else setProducts(data as Product[])
-  }, [])
+  const load = useCallback(
+    () =>
+      supabase.from('products').select('*').order('name').then(({ data, error }) => {
+        if (error) setError(error.message)
+        else setProducts(data as Product[])
+      }),
+    [],
+  )
 
   useEffect(() => {
     load()

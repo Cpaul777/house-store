@@ -60,6 +60,8 @@ A theme is the set of token values in `src/index.css`. Changing the theme should
 - Check text contrast (at least 4.5:1) in light and dark after changing values.
 - Theme-specific decoration (the awning, the price tag shape) stays in CSS, never in component markup.
 
+- The install files can't read CSS tokens. On a theme change, also update `index.html` (`theme-color`), `public/manifest.webmanifest`, `public/favicon.svg` and the PNG icons.
+
 ## Touch and input
 - Every tappable control is at least **44px** tall. Checkboxes and radios are 22px, inside a 44px-tall `label.inline`.
 - Labels sit above inputs (`label` wraps the input; 0.9rem muted text).
