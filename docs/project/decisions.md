@@ -23,17 +23,19 @@ DEC-001, DEC-015 and the revisions to DEC-004, DEC-005 and DEC-010 are the owner
 | DEC-011 | Testing: Vitest for ledger, money and pricing logic. UI tests later. | Approved | Money logic is the riskiest part. | UI/end-to-end tests from the start. | UI changes are checked manually until UI tests exist. | Owner (recommended) |
 | DEC-012 | Coding agents: Claude Code. `AGENTS.md` is canonical; `CLAUDE.md` points to it. Project-local skills: `supabase` and `supabase-postgres-best-practices` from `supabase/agent-skills` (MIT), installed in `.claude/skills/` and pinned to commit `c9be0e9` in `skills-lock.json`. | Approved | Supabase's own guidance for schema, RLS and client work. | No skills; global install. | Skill instructions never override `AGENTS.md`. In particular, they don't permit live database changes, a `.mcp.json`, or filing GitHub issues without owner approval. Update with `npx skills update`, then review the diff. | Owner; revised 2026-12-03 (skills added) |
 | DEC-013 | Agent principles: "Candor and simplicity" and "Verify outcomes, not proxies" everywhere; "Model data/state first" for DB and ledger changes; "Characterize before refactoring" is future-facing. No completion receipt. | Approved | Smallest useful set. | Full principle set; receipts. | See `AGENTS.md`. | Owner (recommended) |
-| DEC-014 | Visual design direction. | Deferred | Not discussed in setup; R1 is function first. | — | No design-system doc yet; the template `src/index.css` is not an approved design. | Owner |
+| DEC-014 | The design is the phone-first baseline recorded in `docs/design-system.md` (tokens, components, touch, copy, accessibility). Changes update that doc and `src/index.css` together. | Approved | Keep every change consistent; the app is used mostly on phones. | Leave it deferred; adopt a UI kit. | Brand/visual polish can evolve, but only through the design doc. | Owner, 2026-12-03 |
 | DEC-015 | Products track stock in one of two ways: a count (low-stock alert at 2 or fewer, one global threshold) or a simple in-stock/out-of-stock status (e.g. cigarette packs). | Approved | Some items aren't worth counting. | Per-product thresholds; count everything. | Threshold lives in `src/lib/stock.ts`; per-product thresholds can come later. | Owner |
 | DEC-016 | Session design (session length, sign-out on shared phones, login UX). | Deferred | Owner will expand on this later. | — | Supabase defaults apply until decided. | Owner |
+| DEC-017 | Schema changes go through the Supabase CLI (`supabase` dev dependency, pinned): create files with `npx supabase migration new <name>` and apply them with `npx supabase db push --remote` after `npx supabase link`. | Approved | Version-controlled, repeatable migrations, instead of pasting into the SQL Editor. | Keep pasting SQL by hand. | The two hand-applied migrations must be marked applied once (`migration repair`). `db push` changes the live database, so it still needs owner approval each time. | Owner, 2026-12-03 |
 
 ## Open questions
 
 | ID | Question | Notes |
 | --- | --- | --- |
 | Q-001 | Supabase project setup. | Project exists. Still needed: the secret key in `.env.local` and Vercel, sign-up disabled, and the migration applied. |
-| Q-002 | Database schema and RLS policies for R1. | Written in `supabase/migrations/20261203000000_init.sql`; not yet applied. |
+| Q-002 | Database schema and RLS policies for R1. | Both `20261203000000_init.sql` and `20261203010000_harden_grants.sql` are applied (CLI linked). |
 | Q-003 | Who runs `GET /api/backup`, how often, and where is the file kept? | Undecided (DEC-010). |
 | Q-004 | Which static host? | Resolved: Vercel (DEC-010). |
 | Q-005 | Do family members have email addresses? | Resolved: logins don't need them (DEC-005). |
+| Q-007 | Native mobile app later. Electron is desktop-only; Capacitor is the likely route to wrap this web app for Android/iOS. | Not decided. A wrapped app would need an absolute API base URL (the app currently calls `/api/...` relative to the site). |
 | Q-006 | What should the low-stock threshold be? | Resolved: 2, plus status-only items (DEC-015). |

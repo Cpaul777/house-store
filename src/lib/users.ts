@@ -5,6 +5,12 @@ export const LOGIN_EMAIL_DOMAIN = 'users.sarisari.local'
 
 export type Role = 'admin' | 'user'
 
+export interface Profile {
+  id: string
+  username: string
+  role: Role
+}
+
 export const MIN_PASSWORD_LENGTH = 8
 
 /** Lowercase letters, digits, dot, dash, underscore; 3–32 chars. Returns the normalized name or null. */

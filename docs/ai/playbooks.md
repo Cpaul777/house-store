@@ -14,10 +14,10 @@ Pick the route that matches the task. Checks are listed in [verification](verifi
 ## Database schema or access rules
 **Trigger:** new or changed tables, columns, or RLS policies.
 1. Model the data first: tables, relationships, who can read and write, and which rows are insert-only.
-2. Add a new timestamped file in `supabase/migrations/`. Never edit one that has already been applied. Show the SQL to the owner.
+2. Create the file with `npx supabase migration new <name>`. Never edit one that has already been applied. Show the SQL to the owner.
 3. Confirm RLS is enabled on every table. `utang_entries` allows no update or delete.
 
-**Approval:** the owner applies or approves every change to the live Supabase project.
+**Approval:** the owner approves every `npx supabase db push --remote`; it changes the live project.
 **Done:** the SQL has been reviewed, and the [architecture](../architecture.md) data model has been updated.
 
 ## Server function (`api/`)
@@ -30,7 +30,7 @@ Pick the route that matches the task. Checks are listed in [verification](verifi
 
 ## UI screen
 **Trigger:** a new or changed screen or form.
-1. Build mobile-first. Use large tap targets and parse money input with `parsePesos`.
+1. Follow [the design system](../design-system.md): phone-first, reuse its components, 44px tap targets, money through `parsePesos`/`formatPesos`.
 2. Show a clear message when offline or when a save fails (DEC-006). Never drop user input silently.
 
-**Done:** checked in a phone-sized viewport with `npm run dev`. Report what was exercised.
+**Done:** checked at 360px wide in light and dark mode with `npm run dev`; design doc updated if a style changed. Report what was exercised.

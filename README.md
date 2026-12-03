@@ -1,4 +1,4 @@
-# Sari-sari Store Manager
+# Sari-sari Store Manager Application
 
 An utang ledger and product list for a family sari-sari store. Start with the [project brief](docs/project/brief.md).
 Agents should read [AGENTS.md](AGENTS.md).

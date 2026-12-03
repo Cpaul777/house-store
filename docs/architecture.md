@@ -1,12 +1,6 @@
-# Architecture (planned)
+# Architecture
 
-**Status: Planned.** What exists so far:
-- the Vite/React app shell and the Supabase client
-- the money, ledger, stock and user helpers, with tests
-- a schema migration that has not been applied yet
-- admin server functions that have not been deployed yet
-
-None of it has been checked against the live Supabase project. Decisions live
+**Status:** The R1 screens, helpers, schema and admin functions are all written. Both migrations are applied to the live project. The screens haven't been exercised against live data yet. Decisions live
 in the [decision log](project/decisions.md).
 
 ## Shape
@@ -25,7 +19,11 @@ in the [decision log](project/decisions.md).
 - `api/users.ts`: `POST` creates a user `{username, password, role?}`; `PATCH` sets the password and/or role `{userId, password?, role?}`.
 - `api/backup.ts`: `GET` downloads all tables as JSON.
 - `supabase/migrations/`: SQL schema, grants and RLS.
-- `src/App.tsx`: placeholder screen. R1 screens are not built yet.
+- `src/App.tsx`: session, profile lookup, offline banner, and tabs (no router).
+- `src/Login.tsx`, `src/Utang.tsx`, `src/Products.tsx`, `src/Users.tsx` (admin only, includes the backup download).
+- `src/lib/api.ts`: calls `api/` with the user's Bearer token.
+- `src/index.css`: styles and tokens described in [design-system.md](design-system.md) (DEC-014).
+- `supabase/config.jsonc`: Supabase CLI config (DEC-017).
 
 ## Data model (R1)
 Defined in [the init migration](../supabase/migrations/20261203000000_init.sql).

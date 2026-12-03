@@ -2,12 +2,13 @@
 
 ## Project
 - A shop manager for a family sari-sari store: an utang ledger plus a product list with prices and stock. See [brief](docs/project/brief.md).
-- Mobile-first React + TypeScript (Vite) app in `src/`, backed by Supabase, plus admin-only Vercel functions in `api/`. Schema is in `supabase/migrations/`. No R1 screens yet.
+- Mobile-first React + TypeScript (Vite) app in `src/`, backed by Supabase, plus admin-only Vercel functions in `api/`. Schema is in `supabase/migrations/`. R1 screens are built but not yet verified against the live project.
 
 ## Read before editing
 - [docs/project/decisions.md](docs/project/decisions.md): before any change touching scope, stack, data, auth, or hosting.
 - [docs/architecture.md](docs/architecture.md): before touching data, Supabase, or `src/lib/`.
 - [docs/glossary.md](docs/glossary.md): when naming domain things (utang, suki, entry kinds).
+- [docs/design-system.md](docs/design-system.md): before any UI change. Phone-first; check at 360px wide.
 
 ## Task workflow
 - Simple questions and small, clear edits proceed directly.
@@ -27,7 +28,8 @@
 - Don't change the live Supabase project, deploy, push, or add dependencies without the owner's approval.
 - The Supabase skills in `.claude/skills/` are advisory. Where they suggest running database commands, creating `.mcp.json`, or filing issues, the rule above still applies (DEC-012).
 - Decisions live only in the decision log. If a change alters one, update the log and the affected docs together.
-- `src/index.css` is template styling, not an approved design (DEC-014 is Deferred).
+- UI follows [the design system](docs/design-system.md). Change styles there and in `src/index.css` together (DEC-014).
+- Schema changes: `npx supabase migration new <name>`, then `npx supabase db push --remote` only with owner approval. Never edit an applied migration (DEC-017).
 - Candor and simplicity: flag risks and unneeded complexity, and recommend the smallest adequate approach. The owner's informed decision is final.
 - Model data first (when changing persisted data or the ledger): name the records, fields, invariants, and valid transitions before editing.
 - Verify outcomes, not proxies: match checks to the requested behavior. A passing build alone is not proof.
@@ -44,5 +46,6 @@
 - [Decision log](docs/project/decisions.md)
 - [Architecture](docs/architecture.md)
 - [Glossary](docs/glossary.md)
+- [Design system](docs/design-system.md)
 - [Playbooks](docs/ai/playbooks.md)
 - [Verification](docs/ai/verification.md)
