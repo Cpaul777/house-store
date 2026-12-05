@@ -22,6 +22,7 @@ in the [decision log](project/decisions.md).
 - `src/App.tsx`: session, profile lookup, offline banner, and tabs (no router).
 - `src/Login.tsx`, `src/Utang.tsx`, `src/Products.tsx`, `src/Users.tsx` (admin only, includes the backup download).
 - `src/lib/api.ts`: calls `api/` with the user's Bearer token.
+- `src/lib/useLoad.ts`: loads a screen's data, and reloads it when the app comes back on screen.
 - `src/index.css`: styles and tokens described in [design-system.md](design-system.md) (DEC-014).
 - `supabase/config.jsonc`: Supabase CLI config (DEC-017).
 

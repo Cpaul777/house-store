@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useState, type FormEvent } from 'react'
 import { supabase } from './lib/supabase'
+import { useLoad } from './lib/useLoad'
 import { formatPesos, parsePesos } from './lib/money'
 import { isLowStock, isOutOfStock, type Stock } from './lib/stock'
 
@@ -41,9 +42,7 @@ export default function Products({ isAdmin, names }: { isAdmin: boolean; names: 
     [],
   )
 
-  useEffect(() => {
-    load()
-  }, [load])
+  useLoad(load)
 
   if (editing) {
     return (
@@ -125,11 +124,13 @@ function ProductForm({ product, isAdmin, done }: { product: Product | null; isAd
       in_stock: tracksCount ? null : f.get('inStock') === 'on',
     }
     setBusy(true)
-    const { error } = product
-      ? await supabase.from('products').update(row).eq('id', product.id)
-      : await supabase.from('products').insert(row)
+    // On edit, only save if nobody changed the product since it was opened (updated_at is stamped by a trigger).
+    const { data, error } = product
+      ? await supabase.from('products').update(row).eq('id', product.id).eq('updated_at', product.updated_at).select('id')
+      : await supabase.from('products').insert(row).select('id')
     setBusy(false)
     if (error) setError(error.code === '23505' ? 'A product with that name already exists.' : error.message)
+    else if (data.length === 0) setError('Someone else changed or deleted this product. Cancel and open it again.')
     else done()
   }
 

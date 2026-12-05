@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useState, type FormEvent } from 'react'
 import { supabase } from './lib/supabase'
+import { useLoad } from './lib/useLoad'
 import { formatPesos, parsePesos } from './lib/money'
 import { allRows, assertValidEntry, balance, type EntryKind, type UtangEntry } from './lib/ledger'
 
@@ -26,6 +27,7 @@ export default function Utang({ isAdmin, names }: { isAdmin: boolean; names: Map
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<CustomerBalance | null>(null)
   const [adding, setAdding] = useState(false)
+  const [saving, setSaving] = useState(false)
 
   const load = useCallback(
     () =>
@@ -36,9 +38,7 @@ export default function Utang({ isAdmin, names }: { isAdmin: boolean; names: Map
     [],
   )
 
-  useEffect(() => {
-    load()
-  }, [load])
+  useLoad(load)
 
   if (selected) {
     return (
@@ -59,8 +59,10 @@ export default function Utang({ isAdmin, names }: { isAdmin: boolean; names: Map
     const f = new FormData(e.currentTarget)
     const name = String(f.get('name')).trim()
     const note = String(f.get('note')).trim() || null
-    if (!name) return
+    if (!name || saving) return
+    setSaving(true)
     const { error } = await supabase.from('customers').insert({ name, note })
+    setSaving(false)
     if (error) return setError(error.message)
     setAdding(false)
     load()
@@ -87,7 +89,7 @@ export default function Utang({ isAdmin, names }: { isAdmin: boolean; names: Map
             Note (optional)
             <input name="note" placeholder="e.g. neighbor, suki" />
           </label>
-          <button type="submit" className="primary">Save customer</button>
+          <button type="submit" className="primary" disabled={saving}>{saving ? 'Saving…' : 'Save customer'}</button>
         </form>
       )}
       {error && <p className="error" role="alert">{error}</p>}
@@ -134,9 +136,7 @@ function CustomerLedger({ customer, isAdmin, names, back }: { customer: Customer
     [customer.customer_id],
   )
 
-  useEffect(() => {
-    load()
-  }, [load])
+  useLoad(load)
 
   async function add(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
