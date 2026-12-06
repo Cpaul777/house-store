@@ -36,8 +36,9 @@ export default function Products({ isAdmin, names }: { isAdmin: boolean; names: 
   const load = useCallback(
     () =>
       supabase.from('products').select('*').order('name').then(({ data, error }) => {
-        if (error) setError(error.message)
-        else setProducts(data as Product[])
+        if (error) return setError(error.message)
+        setProducts(data as Product[])
+        setError('')
       }),
     [],
   )

@@ -11,11 +11,12 @@ export async function GET(request: Request): Promise<Response> {
   const backup: Record<string, unknown> = { exported_at: new Date().toISOString() }
   for (const table of TABLES) {
     const rows: unknown[] = []
-    for (let from = 0; ; from += PAGE) {
-      const { data, error } = await auth.db.from(table).select('*').order('id').range(from, from + PAGE - 1)
+    // Stop only on an empty page: the server may return fewer than PAGE rows per request.
+    for (;;) {
+      const { data, error } = await auth.db.from(table).select('*').order('id').range(rows.length, rows.length + PAGE - 1)
       if (error) return json({ error: `${table}: ${error.message}` }, 500)
+      if (data.length === 0) break
       rows.push(...data)
-      if (data.length < PAGE) break
     }
     backup[table] = rows
   }

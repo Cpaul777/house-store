@@ -32,8 +32,9 @@ export default function Utang({ isAdmin, names }: { isAdmin: boolean; names: Map
   const load = useCallback(
     () =>
       supabase.from('customer_balances').select('*').order('name').then(({ data, error }) => {
-        if (error) setError(error.message)
-        else setCustomers(data as CustomerBalance[])
+        if (error) return setError(error.message)
+        setCustomers(data as CustomerBalance[])
+        setError('')
       }),
     [],
   )
@@ -119,6 +120,7 @@ function CustomerLedger({ customer, isAdmin, names, back }: { customer: Customer
   const [kind, setKind] = useState<EntryKind>('charge')
   const [lowers, setLowers] = useState(true)
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(
@@ -132,7 +134,13 @@ function CustomerLedger({ customer, isAdmin, names, back }: { customer: Customer
           .order('id', { ascending: false })
         if (error) throw new Error(error.message)
         return data as EntryRow[]
-      }).then(setEntries, (e: Error) => setError(e.message)),
+      }).then(
+        (rows) => {
+          setEntries(rows)
+          setLoadError('')
+        },
+        (e: Error) => setLoadError(e.message),
+      ),
     [customer.customer_id],
   )
 
@@ -155,7 +163,11 @@ function CustomerLedger({ customer, isAdmin, names, back }: { customer: Customer
       .from('utang_entries')
       .insert({ customer_id: customer.customer_id, kind, amount_centavos: entry.amountCentavos, note })
     setBusy(false)
-    if (error) return setError(error.message)
+    if (error) {
+      // The save may have reached the server even though the reply failed; show the list before a retry doubles it.
+      await load()
+      return setError(`${error.message}. It may have saved anyway: check the list below before trying again.`)
+    }
     formEl.reset()
     load()
   }
@@ -175,8 +187,14 @@ function CustomerLedger({ customer, isAdmin, names, back }: { customer: Customer
       <button className="link" onClick={back}>← All customers</button>
       <h2>{customer.name}</h2>
       <p className="total">
-        {owed === null ? 'Loading…' : owed < 0 ? <>Overpaid: <strong>{formatPesos(-owed)}</strong></> : <>Owes: <strong>{formatPesos(owed)}</strong></>}
+        {owed === null ? (loadError ? null : 'Loading…') : owed < 0 ? <>Overpaid: <strong>{formatPesos(-owed)}</strong></> : <>Owes: <strong>{formatPesos(owed)}</strong></>}
       </p>
+      {loadError && (
+        <div className="stack">
+          <p className="error" role="alert">Couldn't load entries: {loadError}</p>
+          <button onClick={load}>Try again</button>
+        </div>
+      )}
 
       <form onSubmit={add} className="stack card">
         <div className="segmented" role="group" aria-label="Entry type">
