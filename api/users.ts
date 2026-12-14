@@ -1,5 +1,5 @@
 // Admin-only user management (DEC-005). Listing users needs no endpoint: members can read `profiles`.
-import { isRole, isValidPassword, MIN_PASSWORD_LENGTH, normalizeUsername, usernameToEmail } from '../src/lib/users.js'
+import { isRole, isValidPassword, MIN_PASSWORD_LENGTH, normalizeUsername, usernameToEmail } from '../src/utils/users.js'
 import { json, readJson, requireAdmin } from './_admin.js'
 
 /** Create a user: { username, password, role? } */

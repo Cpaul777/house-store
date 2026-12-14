@@ -23,7 +23,7 @@ and check or update product prices and stock.
 
 **Out of scope for now**
 - Sales recording and the daily/weekly sales and profit summary (planned for release 2).
-- Offline use (DEC-006), OAuth or email login, session design (DEC-016), and a native mobile app (Q-007).
+- Offline use (DEC-006), OAuth or email login, and a native mobile app (Q-007; installing the web app from the browser is enough for now).
 
 ## Constraints
 - About ₱0 running cost (DEC-010), built by the owner with Claude Code.

@@ -1,28 +1,11 @@
-import { useState, type FormEvent } from 'react'
-import { callApi } from './lib/api'
-import { isValidPassword, MIN_PASSWORD_LENGTH, normalizeUsername, type Profile, type Role } from './lib/users'
+import { type FormEvent } from 'react'
+import { isValidPassword, MIN_PASSWORD_LENGTH, normalizeUsername, type Profile, type Role } from '../../utils/users'
+import { useUsers } from './users_controller'
 
-export default function Users({ me, profiles, reload }: { me: Profile; profiles: Profile[]; reload: () => Promise<void> }) {
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+export function UsersView({ me, profiles, reload }: { me: Profile; profiles: Profile[]; reload: () => Promise<void> }) {
+  const { message, error, setError, busy, create, changePassword, changeRole, backup } = useUsers(reload)
 
-  async function run(action: () => Promise<unknown>, success: string) {
-    setBusy(true)
-    setError('')
-    setMessage('')
-    try {
-      await action()
-      setMessage(success)
-      await reload()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  function create(e: FormEvent<HTMLFormElement>) {
+  async function submitCreate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const formEl = e.currentTarget
     const f = new FormData(formEl)
@@ -31,35 +14,20 @@ export default function Users({ me, profiles, reload }: { me: Profile; profiles:
     const role = f.get('role') as Role
     if (!username) return setError('Username: 3–32 letters, numbers, dot, dash or underscore.')
     if (!isValidPassword(password)) return setError(`Password needs at least ${MIN_PASSWORD_LENGTH} characters.`)
-    run(async () => {
-      await callApi('/api/users', 'POST', { username, password, role })
-      formEl.reset()
-    }, `Created ${username}.`)
+    if (await create(username, password, role)) formEl.reset()
   }
 
   function resetPassword(p: Profile) {
     const password = prompt(`New password for ${p.username} (at least ${MIN_PASSWORD_LENGTH} characters):`)
     if (password === null) return
     if (!isValidPassword(password)) return setError(`Password needs at least ${MIN_PASSWORD_LENGTH} characters.`)
-    run(() => callApi('/api/users', 'PATCH', { userId: p.id, password }), `Password changed for ${p.username}.`)
+    changePassword(p, password)
   }
 
   function toggleRole(p: Profile) {
     const role: Role = p.role === 'admin' ? 'user' : 'admin'
     if (!confirm(`Make ${p.username} ${role === 'admin' ? 'an admin' : 'a regular user'}?`)) return
-    run(() => callApi('/api/users', 'PATCH', { userId: p.id, role }), `${p.username} is now ${role}.`)
-  }
-
-  function backup() {
-    run(async () => {
-      const res = await callApi('/api/backup')
-      const url = URL.createObjectURL(await res.blob())
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `sarisari-backup-${new Date().toISOString().slice(0, 10)}.json`
-      a.click()
-      URL.revokeObjectURL(url)
-    }, 'Backup downloaded.')
+    changeRole(p, role)
   }
 
   return (
@@ -81,7 +49,7 @@ export default function Users({ me, profiles, reload }: { me: Profile; profiles:
         ))}
       </ul>
 
-      <form onSubmit={create} className="stack card">
+      <form onSubmit={submitCreate} className="stack card">
         <h2>Add family member</h2>
         <label>
           Username

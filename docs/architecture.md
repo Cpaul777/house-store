@@ -9,20 +9,43 @@ in the [decision log](project/decisions.md).
 - Admin-only operations run as Vercel functions in `api/`, which use the Supabase secret key (DEC-004).
 - Deployed to Vercel: static app plus functions (DEC-010).
 
-## Code layout
-- `src/lib/money.ts`: converts between peso input/display and integer centavos (DEC-008).
-- `src/lib/ledger.ts`: utang entry rules and balance (DEC-007). The `customer_balances` view mirrors it.
-- `src/lib/stock.ts`: counted vs status-only stock, and the low-stock threshold (DEC-015).
-- `src/lib/users.ts`: username rules and the placeholder login email (DEC-005). The app and `api/` share it.
-- `src/lib/supabase.ts`: the one browser Supabase client.
+## Code layout (DEC-019)
+Code is grouped by feature. Each feature folder holds a model, a controller and a view, with snake_case file names.
+
+```
+src/
+  main.tsx, App.tsx, index.css   app shell: session, profile list, offline banner, tabs (no router)
+  features/
+    <feature>/                   utang, products, users, login
+      <feature>_model.ts         types, rules, Supabase or api/ reads and writes
+      <feature>_model.test.ts    Vitest for the rules
+      <feature>_controller.ts    React hooks: state, loading, actions
+      <feature>_view.tsx         the page; uses the controller, renders components
+      <feature>_components/      pieces of this page only (only when there are any)
+  components/                    UI used by 2+ features (none yet)
+  utils/                         functions used by 2+ features, tested in utils.test.ts
+```
+
+Rules:
+- Views and components get data and actions only from their feature's controller. Only models and `utils/` talk to Supabase or `api/`.
+- Controllers hold data, loading and save state. State that only changes what's on screen (search text, which form is open) stays in the view.
+- A feature doesn't import another feature. Anything they both need goes in `components/` or `utils/`. The app shell (`App.tsx`) may import from any feature.
+- Model tests mock `utils/supabase`, so `npm test` needs no `.env.local`.
+
+What is where:
+- `src/utils/money.ts`: converts between peso input/display and integer centavos (DEC-008).
+- `src/utils/users.ts`: username rules, roles and the placeholder login email (DEC-005). The app and `api/` share it.
+- `src/utils/supabase.ts`: the one browser Supabase client.
+- `src/utils/api.ts`: calls `api/` with the user's Bearer token.
+- `src/utils/use_load.ts`: loads a screen's data, and reloads it when the app comes back on screen.
+- `src/features/utang/`: customers and the ledger. `utang_model.ts` holds the entry rules and balance (DEC-007); the `customer_balances` view mirrors it. `utang_components/customer_ledger.tsx` is one customer's page.
+- `src/features/products/`: the product list. `products_model.ts` holds counted vs status-only stock and the low-stock threshold (DEC-015). Components: `product_form.tsx`, `stock_badge.tsx`.
+- `src/features/users/`: admin-only account management and the backup download (through `api/`). `users_model.ts` also loads the profile list the app shell uses.
+- `src/features/login/`: sign-in, sign-out, and the session hook the app shell uses.
 - `api/_admin.ts`: server helpers: the secret-key client and `requireAdmin` (checks the caller's Bearer token, then their role).
 - `api/users.ts`: `POST` creates a user `{username, password, role?}`; `PATCH` sets the password and/or role `{userId, password?, role?}`.
 - `api/backup.ts`: `GET` downloads all tables as JSON.
 - `supabase/migrations/`: SQL schema, grants and RLS.
-- `src/App.tsx`: session, profile lookup, offline banner, and tabs (no router).
-- `src/Login.tsx`, `src/Utang.tsx`, `src/Products.tsx`, `src/Users.tsx` (admin only, includes the backup download).
-- `src/lib/api.ts`: calls `api/` with the user's Bearer token.
-- `src/lib/useLoad.ts`: loads a screen's data, and reloads it when the app comes back on screen.
 - `src/index.css`: styles and tokens described in [design-system.md](design-system.md) (DEC-014).
 - `supabase/config.jsonc`: Supabase CLI config (DEC-017).
 

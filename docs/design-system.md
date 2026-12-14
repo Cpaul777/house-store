@@ -5,7 +5,7 @@ Every UI change follows this file. To change the style, update this file and
 `src/index.css` in the same change. Don't add one-off styles that bypass it.
 
 ## Direction
-A painted sari-sari storefront: teal wall, signboard yellow, a striped awning under the tabs, ruled rows and large figures. The awning and price tags are the only decoration. No images or animation.
+A painted sari-sari storefront: teal wall, signboard yellow, a striped awning under the tabs, ruled rows and large figures. The awning and price tags are the only decoration. No decorative images or animation; use motion only when it shows what happened, like saving or a balance change.
 
 ## Principles
 1. **Phone first.** Most use is one-handed on a phone at the store counter. Design at 360px wide first, then check that wider screens still look right. Never require hover, and never require a wide screen.
@@ -82,6 +82,7 @@ These are the existing classes. Reuse them before adding a new one.
 | List | `ul.list` with `button.item` (tappable) or `li.entry` (static) | Name on the left, value on the right. |
 | Card | `.card` | Groups a form or a section inside a list screen. |
 | Segmented choice | `.segmented` with `button[aria-pressed]` | Pick one of 2–3 options, such as the entry type. |
+| Quantity stepper | `.qty` with "−", the count, "+" (each button 44px wide) | Products picked for an utang charge. "−" at 1 removes the item. |
 | Badge | `.badge`, `.badge.low`, `.badge.out` | Stock state. |
 | Banner | `p.banner` | Offline notice, success messages, attention counts. |
 | Error | `p.error` with `role="alert"` | Placed directly above the form's submit button. |
@@ -97,6 +98,7 @@ These are the existing classes. Reuse them before adding a new one.
 - Short, plain sentences. Buttons are verbs ("Add payment", "Save", "Create account").
 - Errors say how to fix the problem ("Enter prices like 12 or 12.50."), not what failed internally.
 - Dates use `en-PH` format, for example "Dec 3, 2026, 7:45 PM".
+- A customer's ledger groups entries under a day row (`li.day`: "Today", "Yesterday", or "Dec 3, 2026"). Each entry shows its time, who added it, and under the amount what the customer owed right after it.
 
 ## Accessibility
 - Every input has a visible label. Search inputs also get an `aria-label`.

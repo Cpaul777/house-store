@@ -7,7 +7,7 @@ Run all commands from the repo root.
 
 | Change type | Check | Notes |
 | --- | --- | --- |
-| Money, ledger, pricing logic (`src/lib/`) | `npm test` | Add or update a Vitest case for the new behavior. |
+| Money, ledger, pricing logic (feature models, `src/utils/`) | `npm test` | Add or update a Vitest case for the new behavior. |
 | TypeScript / any code | `npm run build` | Type-checks (`tsc -b`) and bundles. |
 | Lint | `npm run lint` | oxlint. |
 | UI screens | `npm run dev`, then check at 360px wide, light and dark | No UI tests yet (DEC-011); report what you checked by hand. |
