@@ -13,3 +13,8 @@ const peso = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP'
 export function formatPesos(centavos: number): string {
   return peso.format(centavos / 100)
 }
+
+/** Centavos as a plain input value, e.g. 1250 -> "12.50", for prefilling a form field. */
+export function centavosToInput(centavos: number): string {
+  return `${Math.floor(centavos / 100)}.${String(centavos % 100).padStart(2, '0')}`
+}

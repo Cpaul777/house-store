@@ -1,6 +1,6 @@
 # Playbooks
 
-Pick the route that matches the task. Checks are listed in [verification](verification.md).
+Pick the route that matches the task. Plan still unclear: `/grill-with-docs` first. Too big for one session: `/wayfinder`. Checks are listed in [verification](verification.md).
 Every plan also lists acceptance criteria, a suggested model, and whether it needs an orchestrator (see "Task workflow" in [AGENTS.md](../../AGENTS.md)). Each route's **Done** line gives the minimum checks; the task's own acceptance criteria add to them.
 
 ## Money or utang ledger logic
@@ -10,7 +10,7 @@ Every plan also lists acceptance criteria, a suggested model, and whether it nee
 3. Add Vitest cases, including edge cases (zero, overpayment, invalid input).
 
 **Approval:** owner approval for any change to DEC-007, DEC-008 or DEC-018.
-**Done:** `npm test` and `npm run build` pass, with new test cases covering the change.
+**Done:** `npm run verify` passes, with new test cases covering the change.
 
 ## Database schema or access rules
 **Trigger:** new or changed tables, columns, or RLS policies.
@@ -29,7 +29,7 @@ A new table needs explicit grants for `authenticated` and, if `api/` reads it, `
 2. Start with `requireAdmin`, validate every input, and return clear errors.
 
 **Approval:** owner approval for any new endpoint.
-**Done:** `npm run build` passes. Report that it was not run on Vercel unless it was deployed.
+**Done:** `npm run verify` passes. Report that it was not run on Vercel unless it was deployed.
 
 ## UI screen
 **Trigger:** a new or changed screen or form.

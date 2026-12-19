@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { parsePesos } from '../../../utils/money'
+import { centavosToInput, parsePesos } from '../../../utils/money'
 import { useProductForm } from '../products_controller'
 import type { Product } from '../products_model'
 
@@ -33,7 +33,7 @@ export function ProductForm({ product, isAdmin, done }: { product: Product | nul
     removeProduct()
   }
 
-  const pesos = (c?: number) => (c === undefined ? '' : (c / 100).toFixed(2))
+  const pesos = (c?: number) => (c === undefined ? '' : centavosToInput(c))
 
   return (
     <form onSubmit={save} className="stack">

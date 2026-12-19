@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import css from '../index.css?raw'
-import { formatPesos, parsePesos } from './money'
+import { centavosToInput, formatPesos, parsePesos } from './money'
 import { isRole, isValidPassword, normalizeUsername, usernameToEmail } from './users'
 describe('money', () => {
   it('parses peso input into centavos', () => {
@@ -14,6 +14,12 @@ describe('money', () => {
   })
   it('formats centavos as pesos', () => {
     expect(formatPesos(123405)).toBe('₱1,234.05')
+  })
+  it('turns centavos back into a form value that parses to the same amount', () => {
+    expect(centavosToInput(1250)).toBe('12.50')
+    expect(centavosToInput(5)).toBe('0.05')
+    expect(centavosToInput(0)).toBe('0.00')
+    expect(parsePesos(centavosToInput(123405))).toBe(123405)
   })
 })
 

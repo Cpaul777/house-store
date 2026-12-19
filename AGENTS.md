@@ -5,6 +5,7 @@
 - Mobile-first React + TypeScript (Vite) app in `src/`, backed by Supabase, plus admin-only Vercel functions in `api/`. Schema is in `supabase/migrations/`. R1 is deployed (https://sabanal-store.vercel.app/) and the owner has checked it by hand.
 
 ## Read before editing
+The code is the source of truth. Docs hold the why, the vocabulary and the decisions, so read one only when its trigger below applies. When a doc and the code disagree, trust the code and fix the doc in the same change. Don't copy into docs what the code, a config or `package.json` already says.
 - [docs/project/decisions.md](docs/project/decisions.md): before any change touching scope, stack, data, auth, or hosting.
 - [docs/architecture.md](docs/architecture.md): before touching data, Supabase, `src/utils/` or a feature model.
 - [docs/glossary.md](docs/glossary.md): when naming domain things (utang, suki, entry kinds).
@@ -32,33 +33,42 @@
   3. **Orchestration:** say whether the task needs an orchestrator, meaning one agent that splits the work, gives parts to subagents, and checks the combined result. Use one only when the plan has 2+ independent parts that touch different files, or needs broad research. Otherwise say "single agent".
 
 ## Working rules
+Rules marked **(checked)** are enforced by `scripts/rules.mjs`. It runs after every edit (hook) and in `npm run verify`. A failure names the rule and decision; fix the code, not the check.
 - Release 1 is the utang ledger and the product list only. Sales and profit are release 2 (DEC-001), parked until the owner reopens it (Q-008). Don't build ahead.
-- Money is integer centavos everywhere. Convert only through `src/utils/money.ts` (DEC-008).
-- Utang entries are never updated. Fix mistakes with a `correction` entry; only admins may delete one, after a confirmation (DEC-018).
-- Every table has row-level security. The publishable key is public, so RLS is the only protection for client access (DEC-004).
-- Anything needing the secret key goes in `api/` behind `requireAdmin`. Never give it a `VITE_` prefix or import it in `src/`.
+- Money is integer centavos everywhere. Convert only through `src/utils/money.ts` (DEC-008). **(checked)**
+- Utang entries are never updated. Fix mistakes with a `correction` entry; only admins may delete one, after a confirmation (DEC-018). **(checked)**
+- Every table has row-level security. The publishable key is public, so RLS is the only protection for client access (DEC-004). **(checked)**
+- Anything needing the secret key goes in `api/` behind `requireAdmin`. Never give it a `VITE_` prefix or import it in `src/`. **(checked)**
 - Logins are username + password with roles `admin`/`user`; no email or OAuth (DEC-005). Use `src/utils/users.ts`.
 - Stock is either counted or in/out status; use `src/features/products/products_model.ts` (DEC-015).
 - Record who made each ledger entry and product change (DEC-005).
 - Never commit secrets. Keys go in `.env.local` (see `.env.example`).
 - Don't change the live Supabase project, deploy, push, or add dependencies without the owner's approval.
 - The Supabase skills in `.claude/skills/` are advisory. Where they suggest running database commands, creating `.mcp.json`, or filing issues, the rule above still applies (DEC-012).
-- Put code in its feature folder: `src/features/<feature>/`, with snake_case `_model`, `_controller` and `_view` files. Code used by 2+ features goes in `src/components/` or `src/utils/` (DEC-019; layout in [architecture](docs/architecture.md)).
+- Put code in its feature folder: `src/features/<feature>/`, with snake_case `_model`, `_controller` and `_view` files. Code used by 2+ features goes in `src/components/` or `src/utils/` (DEC-019; layout in [architecture](docs/architecture.md)). **(checked)**
 - Decisions live only in the decision log. If a change alters one, update the log and the affected docs together.
 - UI follows [the design system](docs/design-system.md). Change styles there and in `src/index.css` together (DEC-014).
-- Schema changes: `npx supabase migration new <name>`, then `npx supabase db push --remote` only with owner approval. Never edit an applied migration (DEC-017).
-- **No is an acceptable answer.** When asked whether to do something, invited to add scope, or shown an approach, give your real judgment. Push back, decline, or say "this doesn't earn its place" when that's true. A recommendation is a judgment, not agreement; don't agree by default. Flag risks and unneeded complexity, and recommend the smallest adequate approach. Don't praise or reassure unless it carries information. The owner's informed decision is final.
+- Schema changes: `npx supabase migration new <name>`, then `npx supabase db push --remote` only with owner approval. Never edit an applied migration (DEC-017). **(checked)**
+- **No is an acceptable answer.** When asked whether to do something, invited to add scope, or shown an approach, give your real judgment. Push back, decline, or say "this doesn't earn its place" when that's true. A recommendation is a judgment, not agreement; don't agree by default. Flag risks and unneeded complexity, and recommend the smallest adequate approach. Don't praise or reassure unless it carries information. Say how you know each claim: you ran it, you read it in the code, or you are guessing. The owner's informed decision is final.
 - Tests check what a user or caller can observe, so they fail when that behavior breaks and keep passing when only internals change.
 - Model data first (when changing persisted data or the ledger): name the records, fields, invariants, and valid transitions before editing.
 - Verify outcomes, not proxies: match checks to the requested behavior. A passing build alone is not proof.
 - Report checks that were not run and any remaining uncertainty.
 
 ## Verify
+- `npm run verify`: rules, lint, tests and build, then the owed manual checks for the files you changed. Use the `/verify` skill for the procedure and report.
 - `npm test`: Vitest, run from the repo root
 - `npm run build`: type-check and bundle, run from the repo root
 - `npm run lint`: oxlint, run from the repo root
 - After a deploy or migration: the `check-live` skill (read-only).
 - Supabase schema/RLS and `api/` checks: To be established; see [verification](docs/ai/verification.md)
+
+## Skills
+- `/verify`: prove a change works and report each check. `check-live`: read-only check of the live store.
+- `/grill-with-docs`: interview the owner until a plan is sharp, recording glossary terms and decisions. `/grill-me`: the same interview, no doc changes. Both run the `grilling` skill.
+- `/wayfinder`: map work bigger than one session as decision tickets in `.scratch/`.
+- `/handoff`: write a note so a fresh session continues without redoing work.
+- `/teach`: guided lessons for the owner; state lives in `.learning/`.
 
 ## References
 - [Brief](docs/project/brief.md)
