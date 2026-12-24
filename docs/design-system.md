@@ -46,8 +46,8 @@ Defined as CSS variables in `src/index.css`. Always use the variables, never raw
 | `--stripe` | `#d9432f` | same | Second awning colour |
 | `--scrim` | `#000b` | same | Behind the photo viewer |
 
-- Dark mode follows the phone's setting (`prefers-color-scheme`). There is no toggle.
-- Font: the system UI font at a 17px base and 1.4 line height. Headings: `h1` 1.6rem (login only), `h2` 1.2rem. `small` is 0.8rem muted. Totals are 2.2rem; row amounts and prices are 1.15rem, with tabular figures.
+- Dark mode follows the phone's setting (`prefers-color-scheme`) unless Settings picks Light or Dark (`data-theme` on `<html>`, DEC-023). The dark values are written twice in `src/index.css`; a test keeps them equal.
+- Font: the system UI font at a 17px base (20px when Settings picks Large, so use `rem` for text) and 1.4 line height. Headings: `h1` 1.6rem (login only), `h2` 1.2rem. `small` is 0.8rem muted. Totals are 2.2rem; row amounts and prices are 1.15rem, with tabular figures.
 - Radius: 8px for controls, 10px for cards, pill-shaped for badges.
 
 ## Theming
@@ -79,12 +79,14 @@ These are the existing classes. Reuse them before adding a new one.
 | Secondary button | plain `button` | Cancel, password reset, and similar. |
 | Destructive button | `button.danger` | Admin-only deletes. Always confirm first (`confirm()`). |
 | Text link | `button.link` | Back. |
-| Search + add | `.row` containing `input[type=search]` and `button.primary` "Add" | Top of every list screen. |
+| Search + add | `.row` containing `input[type=search]` and `button.primary` "Add"; Products also has a plain "Scan" | Top of every list screen. |
 | List | `ul.list` with `button.item` (tappable) or `li.entry` (static) | Name on the left, value on the right. |
 | Card | `.card` | Groups a form or a section inside a list screen. |
 | Segmented choice | `.segmented` with `button[aria-pressed]` | Pick one of 2–3 options, such as the entry type. |
 | Quantity stepper | `.qty` with "−", the count, "+" (each button 44px wide) | Products picked for an utang charge. "−" at 1 removes the item. |
 | Badge | `.badge`, `.badge.low`, `.badge.out` | Stock state. |
+| Camera | `video.camera` | Barcode scanning. Off as soon as a code is read. Always offer typing the number too. |
+| Stepper beside an input | `button.step` in a `.row` | "−" and "+" around a number that can also be typed (stock to add). |
 | Banner | `p.banner` | Offline notice, success messages, attention counts. |
 | Error | `p.error` with `role="alert"` | Placed directly above the form's submit button. |
 | Hint | `p.hint` | One-line explanations of rules (e.g. "Entries can't be edited"). |

@@ -40,12 +40,14 @@ export interface Product {
   in_stock: boolean | null
   /** File name in the product-photos bucket (DEC-022). */
   photo_path: string | null
+  /** As normalizeBarcode returns it; no two products share one (DEC-024). */
+  barcode: string | null
   updated_by: string
   updated_at: string
 }
 
 /** The columns set from the form's fields. saveProduct sets photo_path; the database fills the rest. */
-export type ProductInput = Pick<Product, 'name' | 'cost_centavos' | 'price_centavos' | 'tracks_count' | 'stock_count' | 'in_stock'>
+export type ProductInput = Pick<Product, 'name' | 'cost_centavos' | 'price_centavos' | 'tracks_count' | 'stock_count' | 'in_stock' | 'barcode'>
 
 export function stockOf(p: Product): Stock {
   return p.tracks_count ? { tracksCount: true, stockCount: p.stock_count ?? 0 } : { tracksCount: false, inStock: !!p.in_stock }
@@ -124,7 +126,8 @@ export async function saveProduct(existing: Product | null, input: ProductInput,
   if (error) {
     // Only an error with a code came from the database. Without one the save may have gone through, so keep its photo.
     if (error.code) await removePhoto(uploaded)
-    throw new Error(error.code === '23505' ? 'A product with that name already exists.' : error.message)
+    if (error.code !== '23505') throw new Error(error.message)
+    throw new Error(error.message.includes('products_barcode_key') ? 'Another product already has that barcode.' : 'A product with that name already exists.')
   }
   if (data.length === 0) {
     await removePhoto(uploaded)

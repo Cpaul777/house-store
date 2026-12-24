@@ -62,7 +62,7 @@ describe('pages', () => {
 })
 
 describe('saving a product photo', () => {
-  const input: ProductInput = { name: 'Sardinas', cost_centavos: null, price_centavos: 2250, tracks_count: true, stock_count: 5, in_stock: null }
+  const input: ProductInput = { name: 'Sardinas', barcode: null, cost_centavos: null, price_centavos: 2250, tracks_count: true, stock_count: 5, in_stock: null }
   const existing: Product = { ...input, id: 1, photo_path: 'old.jpg', updated_by: 'u', updated_at: 't' }
   const photo = new Blob(['x'])
 
@@ -96,6 +96,12 @@ describe('saving a product photo', () => {
     fake.answer = { data: null, error: { code: '23505', message: 'duplicate key' } }
     await expect(saveProduct(existing, input, photo)).rejects.toThrow('already exists')
     expect([...fake.files]).toEqual(['old.jpg'])
+  })
+  it('says whether the name or the barcode is already used', async () => {
+    fake.answer = { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint "products_barcode_key"' } }
+    await expect(saveProduct(existing, input)).rejects.toThrow('Another product already has that barcode')
+    fake.answer = { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint "products_name_key"' } }
+    await expect(saveProduct(existing, input)).rejects.toThrow('name already exists')
   })
   it('keeps both photos when the connection drops, because the save may have gone through', async () => {
     fake.answer = { data: null, error: { code: '', message: 'Failed to fetch' } }

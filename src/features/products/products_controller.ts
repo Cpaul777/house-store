@@ -28,8 +28,8 @@ export function useProducts() {
   return { products, error, attention, load }
 }
 
-/** Saving or deleting one product. `done` runs after a successful save or delete. */
-export function useProductForm(product: Product | null, done: () => void) {
+/** Saving or deleting one product. `done` runs after either, with the product's name if it was saved. */
+export function useProductForm(product: Product | null, done: (saved?: string) => void) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   // undefined: leave the saved photo alone. null: remove it.
@@ -63,7 +63,7 @@ export function useProductForm(product: Product | null, done: () => void) {
     } finally {
       setBusy(false)
     }
-    done()
+    done(row.name)
   }
 
   async function remove(): Promise<void> {

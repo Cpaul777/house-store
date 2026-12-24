@@ -24,8 +24,9 @@
   background: var(--bg);
 }
 
+/* Settings puts data-theme on <html>: auto, light or dark. The two dark blocks must match (a test checks). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --bg: #0d1c1a;
     --fg: #e8f5f2;
     --muted: #9bbab4;
@@ -40,6 +41,23 @@
     --warn-bg: #3a3000;
   }
 }
+:root[data-theme='dark'] {
+  --bg: #0d1c1a;
+  --fg: #e8f5f2;
+  --muted: #9bbab4;
+  --line: #24433e;
+  --card: #142b27;
+  --accent: #5fd6c4;
+  --on-accent: #06231f;
+  --brand: #0a5249;
+  --paid: #7fd67a;
+  --highlight: #e8bd2e;
+  --danger: #ff8a80;
+  --warn-bg: #3a3000;
+}
+:root[data-theme='dark'] { color-scheme: dark; }
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-text='large'] { font-size: 20px; }
 
 body { margin: 0; }
 #root { max-width: 640px; margin: 0 auto; padding: 0 12px 48px; }
@@ -52,7 +70,7 @@ header { display: flex; justify-content: space-between; align-items: center; pad
 header strong { color: var(--highlight); font-size: 1.25rem; }
 .account { display: flex; align-items: center; gap: 12px; }
 .username { color: var(--on-brand-muted); font-size: 0.85rem; font-style: italic; }
-header button { background: none; border-color: var(--on-brand); }
+header button { white-space: nowrap; background: none; border-color: var(--on-brand); }
 header :focus-visible, nav :focus-visible { outline-color: var(--on-brand); outline-offset: -3px; }
 nav { display: flex; gap: 6px; }
 /* Awning stripe under the signboard. */
@@ -124,6 +142,11 @@ small { display: block; color: var(--muted); font-size: 0.8rem; }
 
 .pager { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .pager button { min-width: 96px; }
+.step { min-width: 44px; }
+.camera { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--card); }
+.scanned { display: flex; align-items: center; gap: 8px; }
+.scanned > strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.scanned > .thumb { object-fit: cover; }
 .photo-preview { width: 120px; height: 120px; object-fit: cover; border-radius: 8px; }
 .viewer { box-sizing: border-box; width: min(640px, 100vw - 24px); max-width: none; padding: 0; border: 0; border-radius: 10px; background: var(--bg); color: var(--fg); }
 .viewer::backdrop { background: var(--scrim); }

@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { usePreferences } from './utils/preferences'
 import type { Profile } from './utils/users'
 import { useSession } from './features/login/login_controller'
 import { signOut } from './features/login/login_model'
 import { LoginView } from './features/login/login_view'
 import { ProductsView } from './features/products/products_view'
+import { SettingsView } from './features/settings/settings_view'
 import { fetchProfiles } from './features/users/users_model'
 import { UsersView } from './features/users/users_view'
 import { UtangView } from './features/utang/utang_view'
 
-type Tab = 'utang' | 'products' | 'users'
+type Tab = 'utang' | 'products' | 'settings'
+const TABS: [Tab, string][] = [['utang', 'Utang'], ['products', 'Products'], ['settings', 'Settings']]
 
 function subscribeOnline(cb: () => void) {
   window.addEventListener('online', cb)
@@ -24,7 +27,7 @@ export default function App() {
   const session = useSession()
   // Tagged with the user they were loaded for, so a different sign-in never sees a stale list.
   const [loaded, setLoaded] = useState<{ forUser: string; list: Profile[]; error?: string } | null>(null)
-  const [tab, setTab] = useState<Tab>('utang')
+  const [tab, setTab] = useState<Tab>(usePreferences().startTab)
   const userId = session?.user.id
 
   const loadProfiles = useCallback(async () => {
@@ -68,8 +71,6 @@ export default function App() {
   }
 
   const names = new Map(profiles.map((p) => [p.id, p.username]))
-  const tabs: [Tab, string][] = [['utang', 'Utang'], ['products', 'Products']]
-  if (me.role === 'admin') tabs.push(['users', 'Users'])
 
   return (
     <>
@@ -82,7 +83,7 @@ export default function App() {
         </span>
       </header>
       <nav>
-        {tabs.map(([id, label]) => (
+        {TABS.map(([id, label]) => (
           <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
             {label}
           </button>
@@ -91,7 +92,11 @@ export default function App() {
       <main>
         {tab === 'utang' && <UtangView isAdmin={me.role === 'admin'} names={names} />}
         {tab === 'products' && <ProductsView isAdmin={me.role === 'admin'} names={names} />}
-        {tab === 'users' && me.role === 'admin' && <UsersView me={me} profiles={profiles} reload={loadProfiles} />}
+        {tab === 'settings' && (
+          <SettingsView me={me}>
+            {me.role === 'admin' && <UsersView me={me} profiles={profiles} reload={loadProfiles} />}
+          </SettingsView>
+        )}
       </main>
     </>
   )
