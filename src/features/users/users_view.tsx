@@ -32,6 +32,7 @@ export function UsersView({ me, profiles, reload }: { me: Profile; profiles: Pro
 
   return (
     <section className="stack">
+      <h2>Store accounts</h2>
       {message && <p className="banner" role="status">{message}</p>}
       {error && <p className="error" role="alert">{error}</p>}
 

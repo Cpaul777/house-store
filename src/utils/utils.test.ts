@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import css from '../index.css?raw'
 import { centavosToInput, formatPesos, parsePesos } from './money'
+import { parsePreferences } from './preferences'
 import { isRole, isValidPassword, normalizeUsername, usernameToEmail } from './users'
 describe('money', () => {
   it('parses peso input into centavos', () => {
@@ -38,7 +39,23 @@ describe('users', () => {
   })
 })
 
+describe('preferences', () => {
+  it('keeps what was saved', () => {
+    const saved = { theme: 'dark', text: 'large', startTab: 'products', showCost: false }
+    expect(parsePreferences(JSON.stringify(saved))).toEqual(saved)
+  })
+  it('falls back to the defaults for missing, unknown or damaged values', () => {
+    const defaults = { theme: 'auto', text: 'normal', startTab: 'utang', showCost: true }
+    for (const bad of [null, 'null', '{oops', '{"theme":"pink","text":9,"startTab":"users"}']) expect(parsePreferences(bad)).toEqual(defaults)
+  })
+})
+
 describe('theme', () => {
+  it('gives dark mode the same colors whether the phone or Settings picks it', () => {
+    const block = (start: string) => css.split(start)[1].split('}')[0].match(/--[\w-]+: [^;]+/g)
+    expect(block(":root:not([data-theme='light']) {")).toHaveLength(12)
+    expect(block(":root[data-theme='dark'] {")).toEqual(block(":root:not([data-theme='light']) {"))
+  })
   it('keeps raw colors inside the token blocks', () => {
     const components = css.split('body { margin: 0; }')[1]
     expect(components).toBeTruthy()

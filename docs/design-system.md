@@ -5,7 +5,7 @@ Every UI change follows this file. To change the style, update this file and
 `src/index.css` in the same change. Don't add one-off styles that bypass it.
 
 ## Direction
-A painted sari-sari storefront: teal wall, signboard yellow, a striped awning under the tabs, ruled rows and large figures. The awning and price tags are the only decoration. No decorative images or animation; use motion only when it shows what happened, like saving or a balance change.
+A painted sari-sari storefront: teal wall, signboard yellow, a striped awning under the tabs, ruled rows and large figures. The awning and price tags are the only decoration. Product photos are content, not decoration. No decorative images or animation; use motion only when it shows what happened, like saving or a balance change.
 
 ## Principles
 1. **Phone first.** Most use is one-handed on a phone at the store counter. Design at 360px wide first, then check that wider screens still look right. Never require hover, and never require a wide screen.
@@ -20,7 +20,7 @@ A painted sari-sari storefront: teal wall, signboard yellow, a striped awning un
 - The top bar and tabs form one `--brand` teal band with white text, the app name in `--highlight`, and a yellow and red awning stripe below.
 - Tabs (`nav`) sit under the top bar, at equal widths. Tabs look like folder tabs: the active one (`aria-current="page"`) is filled `--highlight` with bold dark text, the others are outlined. No router: tabs are component state.
 - Vertical rhythm: `.stack` has a 12px gap. `.row` puts items side by side with an 8px gap; use it only for 2–3 short controls that fit at 360px.
-- Drill-in screens (a customer ledger, a product form) replace the list and offer a "← back" link or a Cancel button. No modals.
+- Drill-in screens (a customer ledger, a product form) replace the list and offer a "← back" link or a Cancel button. No modals, except the photo viewer (DEC-022).
 
 ## Tokens
 Defined as CSS variables in `src/index.css`. Always use the variables, never raw colors.
@@ -44,9 +44,10 @@ Defined as CSS variables in `src/index.css`. Always use the variables, never raw
 | `--on-brand-line` | `#fff6` | same | Inactive tab outline |
 | `--on-highlight` | `#1a1a1a` | same | Text on `--highlight` |
 | `--stripe` | `#d9432f` | same | Second awning colour |
+| `--scrim` | `#000b` | same | Behind the photo viewer |
 
-- Dark mode follows the phone's setting (`prefers-color-scheme`). There is no toggle.
-- Font: the system UI font at a 17px base and 1.4 line height. Headings: `h1` 1.6rem (login only), `h2` 1.2rem. `small` is 0.8rem muted. Totals are 2.2rem; row amounts and prices are 1.15rem, with tabular figures.
+- Dark mode follows the phone's setting (`prefers-color-scheme`) unless Settings picks Light or Dark (`data-theme` on `<html>`, DEC-023). The dark values are written twice in `src/index.css`; a test keeps them equal.
+- Font: the system UI font at a 17px base (20px when Settings picks Large, so use `rem` for text) and 1.4 line height. Headings: `h1` 1.6rem (login only), `h2` 1.2rem. `small` is 0.8rem muted. Totals are 2.2rem; row amounts and prices are 1.15rem, with tabular figures.
 - Radius: 8px for controls, 10px for cards, pill-shaped for badges.
 
 ## Theming
@@ -78,17 +79,22 @@ These are the existing classes. Reuse them before adding a new one.
 | Secondary button | plain `button` | Cancel, password reset, and similar. |
 | Destructive button | `button.danger` | Admin-only deletes. Always confirm first (`confirm()`). |
 | Text link | `button.link` | Back. |
-| Search + add | `.row` containing `input[type=search]` and `button.primary` "Add" | Top of every list screen. |
+| Search + add | `.row` containing `input[type=search]` and `button.primary` "Add"; Products also has a plain "Scan" | Top of every list screen. |
 | List | `ul.list` with `button.item` (tappable) or `li.entry` (static) | Name on the left, value on the right. |
 | Card | `.card` | Groups a form or a section inside a list screen. |
 | Segmented choice | `.segmented` with `button[aria-pressed]` | Pick one of 2–3 options, such as the entry type. |
 | Quantity stepper | `.qty` with "−", the count, "+" (each button 44px wide) | Products picked for an utang charge. "−" at 1 removes the item. |
 | Badge | `.badge`, `.badge.low`, `.badge.out` | Stock state. |
+| Camera | `video.camera` | Barcode scanning. Off as soon as a code is read. Always offer typing the number too. |
+| Stepper beside an input | `button.step` in a `.row` | "−" and "+" around a number that can also be typed (stock to add). |
 | Banner | `p.banner` | Offline notice, success messages, attention counts. |
 | Error | `p.error` with `role="alert"` | Placed directly above the form's submit button. |
 | Hint | `p.hint` | One-line explanations of rules (e.g. "Entries can't be edited"). |
 | Money owed / paid | `.owes` (danger), `.paid` (paid), with `.amount` in rows | Ledger amounts get a `+` or `−` prefix. |
 | Total | `p.total` with `strong` | The screen's key figure, at the top. |
+| Thumbnail | `.thumb` in `li.product` | 48px, left of the name. A photo is its own button and opens the viewer. Without one, the name's first letter shows, as part of the row's button. |
+| Photo viewer | `dialog.viewer` | The only modal. Closes with Close, a tap outside, Escape or the back gesture. |
+| Pager | `.pager`: Previous, "Page 1 of 4", Next | Below a list, only when there is more than one page. Searching goes back to page 1. |
 | Price tag | `.price` | Selling price in the product list only. |
 | Empty state | `.empty` | Say what to do first and offer the button. A search with no matches gets text only. |
 

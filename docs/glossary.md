@@ -13,5 +13,6 @@
 - **Cost price / selling price**: what the store pays the supplier for an item, and what it charges customers.
 - **Low-stock alert**: a warning when a counted item's stock is 1 or 2 ([DEC-015](project/decisions.md)).
 - **Status-only item**: a product tracked only as in stock or out of stock (e.g. cigarette packs), with no count.
+- **Barcode**: the number printed under a product's bars. A product has at most one, and no two products share one ([DEC-024](project/decisions.md)).
 - **Admin / user**: account roles. Admins create users, set passwords and roles, and may delete customers, products and utang entries. Users do day-to-day work ([DEC-005](project/decisions.md)).
 - **Member**: anyone with an account (a row in `profiles`). Only members can see or change store data.
