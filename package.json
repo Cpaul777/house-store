@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "check:rules": "node scripts/check_rules.mjs",
-    "verify": "node scripts/check_rules.mjs && npm run lint && npm test && npm run build && node scripts/owed_checks.mjs"
+    "verify": "node scripts/check_rules.mjs && npm run lint && npm test && npm run build && node scripts/owed_checks.mjs",
+    "dev:local": "node scripts/dev_local.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
