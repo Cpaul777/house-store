@@ -18,7 +18,7 @@ and check or update product prices and stock.
 ## First release (DEC-001)
 **In scope**
 - Utang ledger: customers, charges, payments, corrections, and computed balances (DEC-007).
-- Product list: cost price and selling price, plus either a stock count with a low-stock alert at 2 or a simple in/out status (DEC-015).
+- Product list: selling price, optional cost price and photo (DEC-022), plus either a stock count with a low-stock alert at 2 or a simple in/out status (DEC-015).
 - User accounts managed by an admin, and a manual backup download (DEC-005, DEC-010).
 
 **Out of scope for now**

@@ -1,21 +1,24 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { centavosToInput, parsePesos } from '../../../utils/money'
 import { useProductForm } from '../products_controller'
 import type { Product } from '../products_model'
 
 export function ProductForm({ product, isAdmin, done }: { product: Product | null; isAdmin: boolean; done: () => void }) {
-  const { error, setError, busy, save: saveRow, remove: removeProduct } = useProductForm(product, done)
+  const { error, setError, busy, save: saveRow, remove: removeProduct, photoSrc, preparing, pickPhoto, clearPhoto } = useProductForm(product, done)
+  const camera = useRef<HTMLInputElement>(null)
+  const gallery = useRef<HTMLInputElement>(null)
   const [tracksCount, setTracksCount] = useState(product?.tracks_count ?? true)
 
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     const name = String(f.get('name')).trim()
-    const cost = parsePesos(String(f.get('cost')))
+    const costText = String(f.get('cost')).trim()
+    const cost = costText ? parsePesos(costText) : null
     const price = parsePesos(String(f.get('price')))
     const count = Number(f.get('count'))
     if (!name) return setError('Enter a product name.')
-    if (cost === null || price === null) return setError('Enter prices like 12 or 12.50.')
+    if ((costText && cost === null) || price === null) return setError('Enter prices like 12 or 12.50.')
     if (tracksCount && !(Number.isInteger(count) && count >= 0)) return setError('Stock count must be a whole number, 0 or more.')
 
     saveRow({
@@ -28,12 +31,18 @@ export function ProductForm({ product, isAdmin, done }: { product: Product | nul
     })
   }
 
+  function pick(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = '' // so picking the same file again still counts as a change
+    if (file) pickPhoto(file)
+  }
+
   function remove() {
     if (!product || !confirm(`Delete ${product.name}?`)) return
     removeProduct()
   }
 
-  const pesos = (c?: number) => (c === undefined ? '' : centavosToInput(c))
+  const pesos = (c?: number | null) => (c == null ? '' : centavosToInput(c))
 
   return (
     <form onSubmit={save} className="stack">
@@ -44,8 +53,8 @@ export function ProductForm({ product, isAdmin, done }: { product: Product | nul
       </label>
       <div className="row">
         <label>
-          Cost price (₱)
-          <input name="cost" inputMode="decimal" defaultValue={pesos(product?.cost_centavos)} required />
+          Cost, optional (₱)
+          <input name="cost" inputMode="decimal" defaultValue={pesos(product?.cost_centavos)} />
         </label>
         <label>
           Selling price (₱)
@@ -71,10 +80,23 @@ export function ProductForm({ product, isAdmin, done }: { product: Product | nul
           </label>
         )}
       </fieldset>
+      <fieldset>
+        <legend>Photo (optional)</legend>
+        {photoSrc && <img className="photo-preview" src={photoSrc} alt="Product photo" />}
+        {preparing && <p role="status">Getting the photo ready…</p>}
+        <div className="row">
+          <button type="button" onClick={() => camera.current?.click()} disabled={preparing || busy}>Take photo</button>
+          <button type="button" onClick={() => gallery.current?.click()} disabled={preparing || busy}>Choose photo</button>
+        </div>
+        {/* Two inputs: `capture` opens the camera directly, and without it some phones offer only the gallery. */}
+        <input ref={camera} type="file" accept="image/*" capture="environment" aria-label="Take photo" onChange={pick} hidden />
+        <input ref={gallery} type="file" accept="image/*" aria-label="Choose photo" onChange={pick} hidden />
+        {photoSrc && <button type="button" onClick={clearPhoto} disabled={preparing || busy}>Remove photo</button>}
+      </fieldset>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="row">
         <button type="button" onClick={done}>Cancel</button>
-        <button type="submit" className="primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+        <button type="submit" className="primary" disabled={busy || preparing}>{busy ? 'Saving…' : 'Save'}</button>
       </div>
       {product && isAdmin && (
         <button type="button" className="danger" onClick={remove}>Delete product</button>
